@@ -616,6 +616,20 @@
   .im-menu span{font-size:11.5px;font-weight:750;color:var(--ink)}
   .im-menu .im-plus{display:inline-flex;color:var(--tgt)}
   .im-menu i{font-style:normal;margin-left:auto;font-size:15px;line-height:1;color:var(--muted)}
+  .im-tap{cursor:pointer;padding:0;font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,filter .08s ease}
+  .im-tap:active{transform:scale(.95);filter:brightness(.96)}
+  .im-tap:focus-visible{outline:3px solid rgba(26,140,255,.5);outline-offset:2px}
+  .im-big.im-tap{position:relative}
+  button.im-menu{width:100%;text-align:left}
+  .im-tap-hint{position:absolute;top:-9px;right:-8px;font-style:normal;font-size:9px;font-weight:800;color:#7a4a00;
+    background:#ffd27a;padding:1px 4px;border-radius:5px;white-space:nowrap;pointer-events:none;
+    animation:imHint 1.5s ease-in-out infinite}
+  .im-sub{display:block;margin-top:2px;font-size:10.5px;font-weight:700;color:var(--muted)}
+  .im-chrome{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:10px 0 0;padding:0 12px;border-radius:13px;
+    background:var(--btn);color:var(--btn-ink);font-size:14px;font-weight:800;text-decoration:none;letter-spacing:-.01em;cursor:pointer}
+  .im-chrome:active{opacity:.85}
+  .im-chrome-note{margin:6px 0 0;font-size:10.5px;line-height:1.45;color:var(--muted);text-align:center}
+  .im-chrome-note b{color:var(--ink-2);font-weight:800}
   .im-warn{display:flex;align-items:center;gap:11px;margin:10px 0 4px;padding:11px 12px;border-radius:14px;
     background:var(--wait-bg);border:1px solid var(--wait-line)}
   .im-warn b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.35}
@@ -3277,6 +3291,7 @@
   /* ══════════════════ 폰 바탕화면에 앱 아이콘으로 설치 (초보자용 안내) ══════════════════ */
   var PWA = {prompt: null, modal: null, appName: ""};
   var PWA_HIDE_KEY = "sr_install_hidden_v1";
+  var PWA_CHROME_INTENT = "intent://chaenji3-lab.github.io/swing-radar/#Intent;scheme=https;package=com.android.chrome;end";
 
   function pwaNav(){
     return (typeof window !== "undefined" && window.navigator) ? window.navigator : null;
@@ -3300,6 +3315,9 @@
     if (/iPad|iPhone|iPod/.test(ua)) return true;
     try { var n = pwaNav(); if (/Macintosh/.test(ua) && n && n.maxTouchPoints > 1) return true; } catch(e){}
     return false;
+  }
+  function pwaIsAndroid(){
+    return /Android/i.test(pwaUA());
   }
   function pwaInAppName(){
     var ua = pwaUA();
@@ -3332,12 +3350,12 @@
   };
 
   function pwaGuideHTML(kind, appName){
-    var title = "", sub = "", top = "", steps = "";
+    var title = "", sub = "", top = "", steps = "", chromeBtn = "";
     var note = "홈 화면에 아이콘이 생기면, 누를 때마다 주소창 없는 앱 화면으로 바로 열려요.";
     if (kind === "inapp"){
       var nm = appName || "이 앱";
       title = nm + " 안에서는 앱 설치가 안 돼요!";
-      sub = "먼저 다른 앱으로 열어야 해요. 3단계면 돼요.";
+      sub = pwaIsAndroid() ? "아래 버튼 한 번이면 크롬 앱으로 열려요." : "먼저 다른 앱으로 열어야 해요. 3단계면 돼요.";
       top = '<div class="im-warn">' +
           '<div class="im-dots">' + PWA_SVG.dots + '</div>' +
           '<div><b>지금은 ' + nm + ' 안이에요</b><span>여기서는 폰 바탕화면에 아이콘을 만들 수 없어요.</span></div>' +
@@ -3347,6 +3365,10 @@
           '<span class="im-addr">지금 보고 있는 화면</span>' +
           '<span class="im-here">' + PWA_SVG.dots + '<em>여기!</em></span>' +
         '</div></div>';
+      if (pwaIsAndroid()){
+        chromeBtn = '<a class="im-chrome" data-act="openchrome" href="' + PWA_CHROME_INTENT + '">🌐 크롬 앱으로 바로 열기</a>' +
+          '<p class="im-chrome-note">버튼이 안 되면 아래 <b>⋮ → “다른 브라우저로 열기”</b>를 눌러 주세요.</p>';
+      }
       steps =
         '<div class="im-step"><span class="im-num">1</span><div class="im-tx">오른쪽 <b>위(또는 아래)</b>의 <b>⋮</b> 버튼을 누르세요.</div><div class="im-big">' + PWA_SVG.dots + '<small>메뉴</small></div></div>' +
         '<div class="im-step"><span class="im-num">2</span><div class="im-tx"><b>“다른 브라우저로 열기”</b>를 누르세요.</div></div>' +
@@ -3366,17 +3388,18 @@
       sub = "점 3개(⋮) 버튼만 누르면 3단계면 돼요.";
       steps =
         '<div class="im-step"><span class="im-num">1</span><div class="im-tx">화면 <b>오른쪽 위(또는 아래)</b>의 점 3개 <b>⋮</b> 버튼을 누르세요.</div>' +
-          '<div class="im-big">' + PWA_SVG.dots + '<small>메뉴</small></div></div>' +
-        '<div class="im-step"><span class="im-num">2</span><div class="im-tx"><b>“홈 화면에 추가”</b>를 누르세요.' +
-          '<div class="im-menu"><span class="im-plus">' + PWA_SVG.plus + '</span><span>홈 화면에 추가</span><i>›</i></div></div></div>' +
+          '<button type="button" class="im-big im-tap" data-act="androidmenu" aria-label="점 3개 메뉴 열어 보기">' + PWA_SVG.dots + '<small>메뉴</small><em class="im-tap-hint">눌러보세요</em></button></div>' +
+        '<div class="im-step"><span class="im-num">2</span><div class="im-tx"><b>“홈 화면에 추가”</b>를 누르세요.<small class="im-sub">아래 회색 칸을 눌러도 돼요.</small>' +
+          '<button type="button" class="im-menu im-tap" data-act="androidadd" aria-label="홈 화면에 추가 실행"><span class="im-plus">' + PWA_SVG.plus + '</span><span>홈 화면에 추가</span><i>›</i></button></div></div>' +
         '<div class="im-step"><span class="im-num">3</span><div class="im-tx">나타나는 창에서 <b>“추가”</b>를 누르면 끝!</div><span class="im-pill">추가</span></div>';
+      note = "이미 바탕화면에 깔려 있으면 홈 화면에서 ‘스윙 레이더’를 찾아 보세요.";
     }
     return '<div class="auth im" role="dialog" aria-modal="true" aria-labelledby="imTitle">' +
       '<div class="auth-back" data-act="installmodalclose"></div>' +
       '<div class="auth-panel im-panel">' +
         '<div class="auth-head"><div><b id="imTitle">' + title + '</b><span>' + sub + '</span></div>' +
         '<button class="auth-x" type="button" data-act="installmodalclose" aria-label="닫기">✕</button></div>' +
-        top +
+        top + chromeBtn +
         '<div class="im-steps">' + steps + '</div>' +
         '<p class="im-sharemsg" id="imShareMsg" role="status" aria-live="polite"></p>' +
         '<p class="anote">' + note + '</p>' +
@@ -3431,6 +3454,57 @@
     } catch(e){
       pwaShareMsg("공유 창을 열지 못했어요. 화면 아래 <b>≡ 메뉴 → 공유</b>를 눌러 주세요.");
     }
+  }
+  function pwaOpenChromeIntent(){
+    try { if (typeof window !== "undefined" && window.location){ window.location.href = PWA_CHROME_INTENT; return true; } } catch(e){}
+    try { if (typeof location !== "undefined" && location){ location.href = PWA_CHROME_INTENT; return true; } } catch(e){}
+    return false;
+  }
+  function pwaOpenChromeNotice(){
+    pwaShareMsg("크롬 앱으로 여는 중이에요. 안 열리면 아래 <b>⋮ → “다른 브라우저로 열기”</b>를 눌러 주세요.");
+  }
+  function pwaAndroidSolve(){
+    /* 1) 뒤늦게 도착한 설치 창(beforeinstallprompt)이 있으면 바로 실행 */
+    if (PWA.prompt){
+      var ev = PWA.prompt;
+      PWA.prompt = null;
+      try {
+        ev.prompt();
+        pwaShareMsg("설치 창이 열렸어요. <b>‘설치’</b>를 누르면 바탕화면에 아이콘이 생겨요.");
+        if (ev.userChoice && typeof ev.userChoice.then === "function"){
+          ev.userChoice.then(function(res){
+            if (res && res.outcome === "accepted"){
+              pwaHideBar();
+              pwaShareMsg("바탕화면에 아이콘이 생겼어요! 이제 홈 화면에서 눌러 열면 돼요.");
+            } else {
+              pwaShareMsg("설치 창을 닫았어요. 다시 누르면 설치 창을 다시 열어요.");
+            }
+          }).catch(function(){});
+        }
+        return;
+      } catch(e){}
+    }
+    /* 2) 설치 창이 없으면 공유 창(또는 크롬 앱)으로 연결 */
+    var n = pwaNav();
+    if (n && typeof n.share === "function"){
+      var data = {title: "스윙 레이더", text: "매일 아침 업데이트되는 국내·미국 스윙 레이더", url: pwaPageUrl()};
+      try {
+        var p = n.share(data);
+        pwaShareMsg("공유 창이 열렸어요. 여기에 <b>‘홈 화면에 추가’</b>가 보이면 눌러 주세요. 안 보이면 주소창의 <b>⋮ → ‘홈 화면에 추가’</b>를 누르세요.");
+        if (p && typeof p.then === "function"){
+          p.then(function(){}).catch(function(err){
+            if (pwaIsAbort(err)){ pwaShareMsg(""); return; }
+            pwaShareMsg("공유 창을 열지 못했어요. 주소창의 <b>⋮ → ‘홈 화면에 추가’</b>를 눌러 주세요.");
+          });
+        }
+        return;
+      } catch(e){}
+    }
+    if (pwaOpenChromeIntent()){
+      pwaShareMsg("크롬으로 여는 중이에요. 안 열리면 주소창의 <b>⋮ → ‘홈 화면에 추가’</b>를 눌러 주세요.");
+      return;
+    }
+    pwaShareMsg("화면의 안내대로 주소창의 <b>⋮ → ‘홈 화면에 추가’</b>를 눌러 주세요.");
   }
   function pwaHideBar(){
     try { localStorage.setItem(PWA_HIDE_KEY, "1"); } catch(e){}
@@ -3520,6 +3594,8 @@
       var act = el.getAttribute("data-act");
       if (act === "install"){ pwaInstall(); return; }
       if (act === "iosshare"){ pwaShareNow(); return; }
+      if (act === "androidmenu" || act === "androidadd"){ pwaAndroidSolve(); return; }
+      if (act === "openchrome"){ pwaOpenChromeNotice(); return; }
       if (act === "installclose"){ pwaHideBar(); return; }
       if (act === "installmodalclose"){ pwaCloseModal(); return; }
     });
