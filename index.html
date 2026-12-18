@@ -3360,7 +3360,7 @@
         '<div class="im-step"><span class="im-num">2</span><div class="im-tx">공유 창에서 <b>“홈 화면에 추가”</b>를 누르세요.' +
           '<div class="im-menu"><span class="im-plus">' + PWA_SVG.plus + '</span><span>홈 화면에 추가</span><i>›</i></div></div></div>' +
         '<div class="im-step"><span class="im-num">3</span><div class="im-tx">오른쪽 위 <b>“추가”</b>를 누르면 끝!</div><span class="im-pill">추가</span></div>';
-      note = "공유 창이 열리면 그 안에서 ‘홈 화면에 추가’를 누르면 돼요. 안 보이면 ≡ 메뉴 → 공유로 열어 주세요.";
+      note = "‘홈 화면에 추가’가 안 보이면, 화면 아래 ≡ 메뉴 → 공유로 열어 주세요.";
     } else {
       title = "폰 바탕화면에 앱 아이콘 만들기";
       sub = "점 3개(⋮) 버튼만 누르면 3단계면 돼요.";
@@ -3421,7 +3421,7 @@
     }
     try {
       var p = n.share(data);
-      pwaShareMsg("공유 창이 열렸어요. 그 안에서 <b>‘홈 화면에 추가’</b>를 누르면 돼요. 안 보이면 ≡ 메뉴 → 공유로 열어 주세요.");
+      pwaShareMsg("공유 창이 열렸어요. 그 안에서 <b>‘홈 화면에 추가’</b>를 누르면 돼요.");
       if (p && typeof p.then === "function"){
         p.then(function(){}).catch(function(err){
           if (pwaIsAbort(err)){ pwaShareMsg(""); return; }
