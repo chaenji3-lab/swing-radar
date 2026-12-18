@@ -3526,12 +3526,12 @@
       }
     }
     if (PWA.extTimer){ try { clearTimeout(PWA.extTimer); } catch(e){} PWA.extTimer = null; }
+    if (!target){ pwaExternalFallback(); return; }
     PWA.extTimer = setTimeout(function(){
       PWA.extTimer = null;
       try { if (typeof document !== "undefined" && document && document.hidden) return; } catch(e){}
       pwaExternalFallback();
     }, 600);
-    if (!target) pwaExternalFallback();
   }
   function pwaExternalFallback(){
     var n = pwaNav();
