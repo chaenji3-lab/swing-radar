@@ -3,6 +3,7 @@
 국내·미국 3,000여 종목을 매일 장 마감 뒤 일봉으로 스캔해 **날짜별 추천 · 진입 타점 · 지수 ETF 20개 · 급등 · 섹터별 종목**과 일/주/월 차트, 분할매수 계산기를 정리하는 차트·수급 데이터 분석 도구입니다.
 
 - 공개 주소: <https://chaenji3-lab.github.io/swing-radar/>
+- 폰 바탕화면에 앱 아이콘으로 설치(홈 화면 추가)할 수 있습니다 — `manifest.webmanifest`, `sw.js`, 아이콘 PNG(`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`). `data/` 밖의 이 파일들은 export 스크립트가 건드리지 않습니다.
 - 정적 호스팅(GitHub Pages)이라 데이터는 `data/` 아래 JSON 스냅샷으로 들어갑니다.
   - `data/load.json` — 스캔 요약·날짜 목록·섹터·ETF 요약
   - `data/day_YYYY-MM-DD.json` — 날짜별 추천 종목과 추천일 이후 체결·수익률 경로

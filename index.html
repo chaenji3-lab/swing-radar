@@ -6,6 +6,16 @@
 <meta name="color-scheme" content="light dark">
 <title>스윙 레이더 — 3,000종목 스윙 타점 스캐너</title>
 <meta name="description" content="국내·미국 3,000여 종목을 매일 장 마감 뒤 스캔해 날짜별 추천, 진입 타점, 지수 ETF, 급등 섹터를 정리하는 차트·수급 데이터 분석 도구. 무료 회원가입 후 전체 열람.">
+<!-- 폰 바탕화면에 앱 아이콘으로 설치 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="theme-color" content="#eff2f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#05080d" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="스윙 레이더">
 <style>
   :root{
     --bg:#eff2f6;
@@ -69,7 +79,7 @@
     font-size:15px;line-height:1.45;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1000px;margin:0 auto;padding:14px 13px calc(30px + env(safe-area-inset-bottom))}
+  .wrap{max-width:1000px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 13px calc(30px + env(safe-area-inset-bottom,0px))}
 
   /* ── header */
   .hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -551,6 +561,65 @@
            font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
   .asubmit:active{opacity:.85}
   .anote{margin:9px 0 0;font-size:10.5px;line-height:1.5;color:var(--muted)}
+
+  /* ── 폰 바탕화면 앱 아이콘 설치 배너 · 안내 창 (초보자용 큰 그림 안내) */
+  body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0a1220;
+               z-index:200;pointer-events:none}
+  .ibanner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:11px 0 9px;padding:10px 10px 10px 12px;border-radius:13px;
+    border:1px solid var(--go-line);background:var(--go-bg)}
+  .ibanner .ib-t{flex:1 1 140px;min-width:0;font-size:11px;line-height:1.42;color:var(--ink-2)}
+  .ibanner .ib-t b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);margin-bottom:1px;letter-spacing:-.01em}
+  .ibanner .ib-go{flex:1 1 100%;order:3;min-height:42px;padding:0 14px;border-radius:11px;border:0;background:var(--btn);
+    color:var(--btn-ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:-.01em}
+  .ibanner .ib-go:active{opacity:.85}
+  .ibanner .ib-x{flex:0 0 auto;order:2;margin-left:auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);
+    background:var(--card);color:var(--ink-2);font-size:14px;line-height:1;cursor:pointer;font-family:inherit}
+  @media (min-width:560px){
+    .ibanner .ib-go{flex:0 0 auto;order:0;min-height:38px;padding:0 13px;font-size:12.5px}
+    .ibanner .ib-x{order:0;margin-left:0}
+  }
+  .ifoot{margin:12px 0 0;text-align:center}
+  .ifoot[hidden]{display:none}
+  .ifoot button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line-2);background:var(--card);
+    color:var(--ink-2);font-family:inherit;font-size:11px;font-weight:750;cursor:pointer}
+  .ifoot button:active{opacity:.8}
+  .im-panel{max-width:430px}
+  .im-steps{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}
+  .im-step{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:13px;background:var(--card-2);border:1px solid var(--line)}
+  .im-num{flex:0 0 auto;width:25px;height:25px;border-radius:50%;background:var(--btn);color:var(--btn-ink);
+    font-family:var(--mono);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .im-tx{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+  .im-tx b{color:var(--ink);font-weight:800}
+  .im-share{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;
+    background:#1a8cff;box-shadow:0 3px 8px rgba(26,140,255,.35)}
+  .im-share svg{display:block}
+  .im-pill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:30px;padding:0 11px;
+    border-radius:9px;background:#1a8cff;color:#fff;font-size:12px;font-weight:800}
+  .im-big{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    width:56px;height:56px;border-radius:14px;background:var(--card);border:1px solid var(--line-2);color:var(--ink)}
+  .im-big small{font-size:9px;font-weight:750;color:var(--muted);line-height:1}
+  .im-big svg{display:block;width:24px;height:24px}
+  .im-menu{display:flex;align-items:center;gap:7px;margin-top:7px;padding:7px 9px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+  .im-menu span{font-size:11.5px;font-weight:750;color:var(--ink)}
+  .im-menu .im-plus{display:inline-flex;color:var(--tgt)}
+  .im-menu i{font-style:normal;margin-left:auto;font-size:15px;line-height:1;color:var(--muted)}
+  .im-warn{display:flex;align-items:center;gap:11px;margin:10px 0 4px;padding:11px 12px;border-radius:14px;
+    background:var(--wait-bg);border:1px solid var(--wait-line)}
+  .im-warn b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.35}
+  .im-warn span{display:block;font-size:11px;color:var(--ink-2);margin-top:2px;line-height:1.4}
+  .im-dots{flex:0 0 auto;width:50px;height:50px;border-radius:13px;background:var(--card);border:1px solid var(--line-2);
+    display:flex;align-items:center;justify-content:center;color:var(--ink)}
+  .im-pic{margin:8px 0 6px;padding:10px;border-radius:14px;background:var(--card-2);border:1px solid var(--line)}
+  .im-bar{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:12px;background:var(--card);border:1px solid var(--line-2)}
+  .im-bar .im-nav{flex:0 0 auto;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    color:var(--ink-2);background:var(--card-2)}
+  .im-bar .im-addr{flex:1 1 auto;height:30px;border-radius:8px;background:var(--card-2);display:flex;align-items:center;
+    justify-content:center;font-size:10.5px;color:var(--muted);font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .im-bar .im-here{position:relative;flex:0 0 auto;width:44px;height:40px;border-radius:10px;border:2.5px solid #ffb020;
+    background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(255,176,32,.22)}
+  .im-bar .im-here svg{width:22px;height:22px}
+  .im-bar .im-here em{position:absolute;top:-17px;right:-9px;font-style:normal;font-size:10px;font-weight:800;color:#7a4a00;
+    background:#ffd27a;padding:1px 5px;border-radius:6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -570,6 +639,7 @@
     </div>
   </header>
 
+  <div id="installBar"></div>
   <div id="banner"></div>
   <section class="intro" id="intro" hidden></section>
   <div id="pvbar"></div>
@@ -593,10 +663,12 @@
 
   <p class="foot">본 서비스는 투자자문업·유사투자자문업에 해당하지 않는 차트·수급 데이터 분석 도구입니다. 모든 투자 판단과 책임은 이용자 본인에게 있습니다.<br>
     일봉 종가 기준 · 장 마감 뒤 하루 한 번 3,000종목을 다시 훑습니다.</p>
+  <div id="installFoot" class="ifoot" hidden></div>
 </div>
 
 <div id="sheetRoot"></div>
 <div id="authRoot"></div>
+<div id="installModal"></div>
 
 <script>
 (function(){
@@ -3188,6 +3260,224 @@
     });
   }
   bootStatic();
+
+  /* ══════════════════ 폰 바탕화면에 앱 아이콘으로 설치 (초보자용 안내) ══════════════════ */
+  var PWA = {prompt: null, modal: null, appName: ""};
+  var PWA_HIDE_KEY = "sr_install_hidden_v1";
+
+  function pwaNav(){
+    return (typeof window !== "undefined" && window.navigator) ? window.navigator : null;
+  }
+  function pwaUA(){
+    var n = pwaNav();
+    return (n && n.userAgent) ? String(n.userAgent) : "";
+  }
+  function pwaStandalone(){
+    try {
+      if (typeof window !== "undefined" && window.matchMedia){
+        if (window.matchMedia("(display-mode: standalone)").matches) return true;
+        if (window.matchMedia("(display-mode: minimal-ui)").matches) return true;
+      }
+    } catch(e){}
+    try { var n = pwaNav(); if (n && n.standalone === true) return true; } catch(e){}
+    return false;
+  }
+  function pwaIsIOS(){
+    var ua = pwaUA();
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    try { var n = pwaNav(); if (/Macintosh/.test(ua) && n && n.maxTouchPoints > 1) return true; } catch(e){}
+    return false;
+  }
+  function pwaInAppName(){
+    var ua = pwaUA();
+    if (!ua) return "";
+    var apps = [
+      [/KAKAOTALK/i, "카카오톡"],
+      [/KAKAOSTORY/i, "카카오스토리"],
+      [/NAVER/i, "네이버"],
+      [/Instagram/i, "인스타그램"],
+      [/FBAN|FBAV|FB_IAB/i, "페이스북"],
+      [/Line\//i, "라인"],
+      [/DaumApps|Daum\b/i, "다음"],
+      [/BAND\//i, "밴드"],
+      [/TikTok|BytedanceWebview/i, "틱톡"],
+      [/Twitter/i, "엑스"],
+      [/Snapchat/i, "스냅챗"],
+      [/Pinterest/i, "핀터레스트"]
+    ];
+    for (var i = 0; i < apps.length; i++) if (apps[i][0].test(ua)) return apps[i][1];
+    return "";
+  }
+  function pwaHidden(){
+    try { return localStorage.getItem(PWA_HIDE_KEY) === "1"; } catch(e){ return false; }
+  }
+  var PWA_SVG = {
+    share: '<span class="im-share" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V3.5"></path><path d="M7.5 8 12 3.5 16.5 8"></path><path d="M6.5 11.5h-1a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1"></path></svg></span>',
+    plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"></rect><path d="M12 8v8M8 12h8"></path></svg>',
+    dots: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.1"></circle><circle cx="12" cy="12" r="2.1"></circle><circle cx="12" cy="19" r="2.1"></circle></svg>',
+    back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>'
+  };
+
+  function pwaGuideHTML(kind, appName){
+    var title = "", sub = "", top = "", steps = "";
+    var note = "홈 화면에 아이콘이 생기면, 누를 때마다 주소창 없는 앱 화면으로 바로 열려요.";
+    if (kind === "inapp"){
+      var nm = appName || "이 앱";
+      title = nm + " 안에서는 앱 설치가 안 돼요!";
+      sub = "먼저 다른 앱으로 열어야 해요. 3단계면 돼요.";
+      top = '<div class="im-warn">' +
+          '<div class="im-dots">' + PWA_SVG.dots + '</div>' +
+          '<div><b>지금은 ' + nm + ' 안이에요</b><span>여기서는 폰 바탕화면에 아이콘을 만들 수 없어요.</span></div>' +
+        '</div>' +
+        '<div class="im-pic"><div class="im-bar">' +
+          '<span class="im-nav">' + PWA_SVG.back + '</span>' +
+          '<span class="im-addr">지금 보고 있는 화면</span>' +
+          '<span class="im-here">' + PWA_SVG.dots + '<em>여기!</em></span>' +
+        '</div></div>';
+      steps =
+        '<div class="im-step"><span class="im-num">1</span><div class="im-tx">오른쪽 <b>위(또는 아래)</b>의 <b>⋮</b> 버튼을 누르세요.</div><div class="im-big">' + PWA_SVG.dots + '<small>메뉴</small></div></div>' +
+        '<div class="im-step"><span class="im-num">2</span><div class="im-tx"><b>“다른 브라우저로 열기”</b>를 누르세요.</div></div>' +
+        '<div class="im-step"><span class="im-num">3</span><div class="im-tx">새로 열린 화면에서 <b>“📲 바탕화면에 앱 깔기”</b>를 다시 누르세요.</div></div>';
+      note = "열린 화면이 조금 달라도 괜찮아요. 같은 방법으로 폰 바탕화면에 아이콘을 만들 수 있어요.";
+    } else if (kind === "ios"){
+      title = "아이폰 바탕화면에 앱 아이콘 만들기";
+      sub = "손가락 3번이면 끝나요.";
+      steps =
+        '<div class="im-step"><span class="im-num">1</span><div class="im-tx">화면 <b>아래 가운데</b>의 파란 <b>공유 버튼</b>을 누르세요.</div>' + PWA_SVG.share + '</div>' +
+        '<div class="im-step"><span class="im-num">2</span><div class="im-tx">메뉴를 올려 <b>“홈 화면에 추가”</b>를 누르세요.' +
+          '<div class="im-menu"><span class="im-plus">' + PWA_SVG.plus + '</span><span>홈 화면에 추가</span><i>›</i></div></div></div>' +
+        '<div class="im-step"><span class="im-num">3</span><div class="im-tx">오른쪽 위 <b>“추가”</b>를 누르면 끝!</div><span class="im-pill">추가</span></div>';
+    } else {
+      title = "폰 바탕화면에 앱 아이콘 만들기";
+      sub = "점 3개(⋮) 버튼만 누르면 3단계면 돼요.";
+      steps =
+        '<div class="im-step"><span class="im-num">1</span><div class="im-tx">화면 <b>오른쪽 위(또는 아래)</b>의 점 3개 <b>⋮</b> 버튼을 누르세요.</div>' +
+          '<div class="im-big">' + PWA_SVG.dots + '<small>메뉴</small></div></div>' +
+        '<div class="im-step"><span class="im-num">2</span><div class="im-tx"><b>“홈 화면에 추가”</b>를 누르세요.' +
+          '<div class="im-menu"><span class="im-plus">' + PWA_SVG.plus + '</span><span>홈 화면에 추가</span><i>›</i></div></div></div>' +
+        '<div class="im-step"><span class="im-num">3</span><div class="im-tx">나타나는 창에서 <b>“추가”</b>를 누르면 끝!</div><span class="im-pill">추가</span></div>';
+    }
+    return '<div class="auth im" role="dialog" aria-modal="true" aria-labelledby="imTitle">' +
+      '<div class="auth-back" data-act="installmodalclose"></div>' +
+      '<div class="auth-panel im-panel">' +
+        '<div class="auth-head"><div><b id="imTitle">' + title + '</b><span>' + sub + '</span></div>' +
+        '<button class="auth-x" type="button" data-act="installmodalclose" aria-label="닫기">✕</button></div>' +
+        top +
+        '<div class="im-steps">' + steps + '</div>' +
+        '<p class="anote">' + note + '</p>' +
+        '<button class="asubmit" type="button" data-act="installmodalclose">확인</button>' +
+      '</div></div>';
+  }
+  function pwaOpenModal(kind, appName){
+    var root = document.getElementById("installModal");
+    if (!root) return;
+    PWA.modal = kind; PWA.appName = appName || "";
+    root.innerHTML = pwaGuideHTML(kind, PWA.appName);
+    try { document.documentElement.style.overflow = "hidden"; } catch(e){}
+  }
+  function pwaCloseModal(){
+    if (!PWA.modal) return;
+    PWA.modal = null;
+    var root = document.getElementById("installModal");
+    if (root) root.innerHTML = "";
+    try { document.documentElement.style.overflow = ""; } catch(e){}
+  }
+  function pwaHideBar(){
+    try { localStorage.setItem(PWA_HIDE_KEY, "1"); } catch(e){}
+    pwaRenderBar();
+  }
+  function pwaRenderBar(){
+    var bar = document.getElementById("installBar");
+    var foot = document.getElementById("installFoot");
+    if (pwaStandalone()){
+      if (bar) bar.innerHTML = "";
+      if (foot){ foot.hidden = true; foot.innerHTML = ""; }
+      return;
+    }
+    var hidden = pwaHidden();
+    if (bar){
+      if (hidden){ bar.innerHTML = ""; }
+      else {
+        var appName = pwaInAppName();
+        var sub = appName ? ("지금은 " + appName + " 안이에요 — 여는 방법을 먼저 알려드릴게요.")
+                          : "아이콘만 누르면 앱처럼 바로 열려요.";
+        bar.innerHTML = '<div class="ibanner">' +
+          '<div class="ib-t"><b>폰 바탕화면에 앱 아이콘 만들기</b><span>' + sub + '</span></div>' +
+          '<button class="ib-go" type="button" data-act="install">📲 바탕화면에 앱 깔기</button>' +
+          '<button class="ib-x" type="button" data-act="installclose" aria-label="닫기">✕</button>' +
+          '</div>';
+      }
+    }
+    if (foot){
+      if (hidden){
+        foot.hidden = false;
+        foot.innerHTML = '<button type="button" data-act="install">📲 바탕화면에 앱 깔기</button>';
+      } else {
+        foot.hidden = true;
+        foot.innerHTML = "";
+      }
+    }
+  }
+  function pwaInstall(){
+    var appName = pwaInAppName();
+    if (appName){ pwaOpenModal("inapp", appName); return; }
+    if (PWA.prompt){
+      var ev = PWA.prompt;
+      PWA.prompt = null;
+      try {
+        ev.prompt();
+        if (ev.userChoice && ev.userChoice.then){
+          ev.userChoice.then(function(res){
+            if (res && res.outcome === "accepted"){ pwaHideBar(); }
+            else { pwaRenderBar(); }
+          }).catch(function(){});
+        }
+        return;
+      } catch(e){}
+    }
+    pwaOpenModal(pwaIsIOS() ? "ios" : "android", "");
+  }
+  function pwaInit(){
+    try {
+      window.addEventListener("beforeinstallprompt", function(ev){
+        try { ev.preventDefault(); } catch(e){}
+        PWA.prompt = ev;
+        pwaRenderBar();
+      });
+      window.addEventListener("appinstalled", function(){
+        PWA.prompt = null;
+        pwaRenderBar();
+      });
+    } catch(e){}
+    try {
+      if (typeof window !== "undefined" && window.matchMedia){
+        var mq = window.matchMedia("(display-mode: standalone)");
+        if (mq){
+          var onMq = function(){ pwaRenderBar(); };
+          if (mq.addEventListener) mq.addEventListener("change", onMq);
+          else if (mq.addListener) mq.addListener(onMq);
+        }
+      }
+    } catch(e){}
+    try {
+      if (window.navigator && window.navigator.serviceWorker){
+        window.navigator.serviceWorker.register("sw.js").catch(function(){});
+      }
+    } catch(e){}
+    document.addEventListener("click", function(ev){
+      var el = (ev && ev.target && ev.target.closest) ? ev.target.closest("[data-act]") : null;
+      if (!el || !el.getAttribute) return;
+      var act = el.getAttribute("data-act");
+      if (act === "install"){ pwaInstall(); return; }
+      if (act === "installclose"){ pwaHideBar(); return; }
+      if (act === "installmodalclose"){ pwaCloseModal(); return; }
+    });
+    document.addEventListener("keydown", function(ev){
+      if (PWA.modal && ev && (ev.key === "Escape" || ev.keyCode === 27)) pwaCloseModal();
+    });
+    pwaRenderBar();
+  }
+  pwaInit();
 })();
 </script>
 </body>
