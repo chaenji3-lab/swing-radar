@@ -590,9 +590,22 @@
     font-family:var(--mono);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
   .im-tx{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
   .im-tx b{color:var(--ink);font-weight:800}
+  .im-sharewrap{position:relative;flex:0 0 auto;display:inline-flex}
   .im-share{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:11px;
-    background:#1a8cff;box-shadow:0 3px 8px rgba(26,140,255,.35)}
-  .im-share svg{display:block}
+    border:0;padding:0;background:#1a8cff;color:#fff;box-shadow:0 3px 8px rgba(26,140,255,.35);cursor:pointer;
+    font-family:inherit;-webkit-tap-highlight-color:transparent;transition:transform .08s ease,box-shadow .08s ease,filter .08s ease}
+  .im-share:active{transform:scale(.92);filter:brightness(1.08);box-shadow:0 1px 3px rgba(26,140,255,.5),inset 0 2px 5px rgba(0,0,0,.22)}
+  .im-share:focus-visible{outline:3px solid rgba(26,140,255,.5);outline-offset:2px}
+  .im-share svg{display:block;pointer-events:none}
+  .im-share-hint{position:absolute;top:-15px;right:-7px;font-style:normal;font-size:9.5px;font-weight:800;color:#7a4a00;
+    background:#ffd27a;padding:1px 5px;border-radius:6px;white-space:nowrap;pointer-events:none;
+    animation:imHint 1.5s ease-in-out infinite}
+  @keyframes imHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @media (prefers-reduced-motion:reduce){.im-share-hint{animation:none}}
+  .im-sharemsg{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--go-bg);border:1px solid var(--go-line);
+    font-size:11.5px;font-weight:700;line-height:1.5;color:var(--ink-2)}
+  .im-sharemsg:empty{display:none}
+  .im-sharemsg b{color:var(--ink);font-weight:800}
   .im-pill{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:30px;padding:0 11px;
     border-radius:9px;background:#1a8cff;color:#fff;font-size:12px;font-weight:800}
   .im-big{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -3312,7 +3325,7 @@
     try { return localStorage.getItem(PWA_HIDE_KEY) === "1"; } catch(e){ return false; }
   }
   var PWA_SVG = {
-    share: '<span class="im-share" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V3.5"></path><path d="M7.5 8 12 3.5 16.5 8"></path><path d="M6.5 11.5h-1a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1"></path></svg></span>',
+    share: '<span class="im-sharewrap"><button type="button" class="im-share" data-act="iosshare" aria-label="공유 창 바로 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V3.5"></path><path d="M7.5 8 12 3.5 16.5 8"></path><path d="M6.5 11.5h-1a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2h-1"></path></svg></button><em class="im-share-hint">눌러보세요</em></span>',
     plus: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"></rect><path d="M12 8v8M8 12h8"></path></svg>',
     dots: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2.1"></circle><circle cx="12" cy="12" r="2.1"></circle><circle cx="12" cy="19" r="2.1"></circle></svg>',
     back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>'
@@ -3343,10 +3356,11 @@
       title = "아이폰 바탕화면에 앱 아이콘 만들기";
       sub = "손가락 3번이면 끝나요.";
       steps =
-        '<div class="im-step"><span class="im-num">1</span><div class="im-tx">화면 <b>아래 가운데</b>의 파란 <b>공유 버튼</b>을 누르세요.</div>' + PWA_SVG.share + '</div>' +
-        '<div class="im-step"><span class="im-num">2</span><div class="im-tx">메뉴를 올려 <b>“홈 화면에 추가”</b>를 누르세요.' +
+        '<div class="im-step"><span class="im-num">1</span><div class="im-tx">화면 <b>아래</b>의 <b>≡</b> 버튼 → <b>공유</b>를 누르세요.<br><b>오른쪽 파란 아이콘을 눌러도 공유 창이 바로 열려요.</b></div>' + PWA_SVG.share + '</div>' +
+        '<div class="im-step"><span class="im-num">2</span><div class="im-tx">공유 창에서 <b>“홈 화면에 추가”</b>를 누르세요.' +
           '<div class="im-menu"><span class="im-plus">' + PWA_SVG.plus + '</span><span>홈 화면에 추가</span><i>›</i></div></div></div>' +
         '<div class="im-step"><span class="im-num">3</span><div class="im-tx">오른쪽 위 <b>“추가”</b>를 누르면 끝!</div><span class="im-pill">추가</span></div>';
+      note = "공유 창이 열리면 그 안에서 ‘홈 화면에 추가’를 누르면 돼요. 안 보이면 ≡ 메뉴 → 공유로 열어 주세요.";
     } else {
       title = "폰 바탕화면에 앱 아이콘 만들기";
       sub = "점 3개(⋮) 버튼만 누르면 3단계면 돼요.";
@@ -3364,6 +3378,7 @@
         '<button class="auth-x" type="button" data-act="installmodalclose" aria-label="닫기">✕</button></div>' +
         top +
         '<div class="im-steps">' + steps + '</div>' +
+        '<p class="im-sharemsg" id="imShareMsg" role="status" aria-live="polite"></p>' +
         '<p class="anote">' + note + '</p>' +
         '<button class="asubmit" type="button" data-act="installmodalclose">확인</button>' +
       '</div></div>';
@@ -3381,6 +3396,41 @@
     var root = document.getElementById("installModal");
     if (root) root.innerHTML = "";
     try { document.documentElement.style.overflow = ""; } catch(e){}
+  }
+  function pwaPageUrl(){
+    try { if (typeof location !== "undefined" && location && location.href) return String(location.href); } catch(e){}
+    try { if (typeof window !== "undefined" && window.location && window.location.href) return String(window.location.href); } catch(e){}
+    return "";
+  }
+  function pwaShareMsg(html){
+    var el = document.getElementById("imShareMsg");
+    if (el) el.innerHTML = html || "";
+  }
+  function pwaIsAbort(err){
+    if (!err) return false;
+    if (err.name === "AbortError") return true;
+    if (err.code === 20) return true;
+    return /abort|cancel/i.test(String(err.message || ""));
+  }
+  function pwaShareNow(){
+    var n = pwaNav();
+    var data = {title: "스윙 레이더", text: "매일 아침 업데이트되는 국내·미국 스윙 레이더", url: pwaPageUrl()};
+    if (!n || typeof n.share !== "function"){
+      pwaShareMsg("이 화면에서는 공유 창이 바로 안 열려요. 화면 아래 <b>≡ 메뉴 → 공유</b>를 눌러 주세요.");
+      return;
+    }
+    try {
+      var p = n.share(data);
+      pwaShareMsg("공유 창이 열렸어요. 그 안에서 <b>‘홈 화면에 추가’</b>를 누르면 돼요. 안 보이면 ≡ 메뉴 → 공유로 열어 주세요.");
+      if (p && typeof p.then === "function"){
+        p.then(function(){}).catch(function(err){
+          if (pwaIsAbort(err)){ pwaShareMsg(""); return; }
+          pwaShareMsg("공유 창을 열지 못했어요. 화면 아래 <b>≡ 메뉴 → 공유</b>를 눌러 주세요.");
+        });
+      }
+    } catch(e){
+      pwaShareMsg("공유 창을 열지 못했어요. 화면 아래 <b>≡ 메뉴 → 공유</b>를 눌러 주세요.");
+    }
   }
   function pwaHideBar(){
     try { localStorage.setItem(PWA_HIDE_KEY, "1"); } catch(e){}
@@ -3469,6 +3519,7 @@
       if (!el || !el.getAttribute) return;
       var act = el.getAttribute("data-act");
       if (act === "install"){ pwaInstall(); return; }
+      if (act === "iosshare"){ pwaShareNow(); return; }
       if (act === "installclose"){ pwaHideBar(); return; }
       if (act === "installmodalclose"){ pwaCloseModal(); return; }
     });
