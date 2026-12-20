@@ -679,6 +679,17 @@
       font-size:12px;line-height:1.5;letter-spacing:-.01em;word-break:keep-all}
   .spv .k{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--wait);padding-top:2px;letter-spacing:.02em}
   .spv .t{flex:1 1 auto;min-width:0;color:var(--ink)}
+  .hbox{margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card-2)}
+  .hbox.breakout{border-color:var(--go-line);background:var(--go-bg)}
+  .hbox.pullback{border-color:var(--wait-line);background:var(--wait-bg)}
+  .hbox .h-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .hbox .htag{font-size:10px;font-weight:750;padding:2px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap}
+  .hbox .h-meta{margin-top:4px;font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.4;letter-spacing:-.02em}
+  .hbox .h-row{display:flex;align-items:baseline;gap:7px;margin-top:5px;font-size:11.5px;line-height:1.35}
+  .hbox .h-row span{flex:0 0 auto;font-weight:700;color:var(--ink-2)}
+  .hbox .h-row b{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+  .hbox .h-row b.st{color:var(--no)}
+  .hbox .h-note{margin-top:5px;font-size:10.5px;line-height:1.45;color:var(--muted);word-break:keep-all}
 </style>
 </head>
 <body>
@@ -2086,6 +2097,25 @@
 
   /* ══════════════════ ⚡ 당일 단타 */
   function scalpWon(v){ return (v === null || v === undefined || isNaN(v)) ? "" : money(v, 0) + "원"; }
+  function hamburgerBox(hb){
+    if (!hb) return "";
+    if (!hb.ok) return '<div class="hbox"><div class="h-h"><span>🍔 햄버거 타점</span></div><div class="h-note">' +
+      esc(hb.note || "1분봉 데이터를 받지 못해 일봉·거래대금 기준으로만 봤어요.") + "</div></div>";
+    var isB = hb.type === "breakout";
+    var tfTxt = hb.tf === "5m" ? "5분봉" : "1분봉";
+    var meta = esc(hb.time || "") + " · " + tfTxt + " " + money(hb.tv, 1) + "억" +
+      (hb.ratio !== null && hb.ratio !== undefined ? " (평균 " + Number(hb.ratio).toFixed(1) + "배)" : "");
+    if (hb.dist_entry !== null && hb.dist_entry !== undefined) meta += " · 기준가 현재가 대비 " + pct(hb.dist_entry, 1);
+    var entryLbl = isB ? "돌파 기준" : "눌림 구간";
+    var entryTxt = isB ? scalpWon(hb.entry) + " 돌파" : scalpWon(hb.entry_low) + "~" + scalpWon(hb.entry_high) + " (중심~시가)";
+    var h = '<div class="hbox ' + (isB ? "breakout" : "pullback") + '">';
+    h += '<div class="h-h"><span>🍔 햄버거 타점</span><span class="htag">' + esc(hb.type_label || (isB ? "돌파형" : "1파동 눌림형")) + "</span></div>";
+    h += '<div class="h-meta">' + meta + "</div>";
+    h += '<div class="h-row"><span>' + entryLbl + '</span><b>' + esc(entryTxt) + "</b></div>";
+    h += '<div class="h-row"><span>손절</span><b class="st">' + scalpWon(hb.stop) + " · " + esc(hb.stop_label || "햄버거 시가 이탈") + "</b></div>";
+    h += '<div class="h-note">' + (isB ? "햄버거 고가 돌파 기준 · 햄버거 시가 이탈 시 무효" : "9:30 이후 거래대금 줄며 중심~시가 눌림 지지 확인 · 4~5파동 이상 과열은 제외") + "</div>";
+    return h + "</div>";
+  }
   function scalpRow(cls, k, price, weightTxt, extra){
     var hasP = !(price === null || price === undefined || isNaN(price));
     if (!hasP && !weightTxt && !extra) return "";
@@ -2124,6 +2154,7 @@
     h += '<div class="c-price"><b class="px">' + esc(scalpWon(p.price)) + "</b>" +
          '<span class="chg ' + pctCls(p.chg) + '">' + pct(p.chg, 2) + "</span></div>";
     if (p.perspective) h += '<div class="spv"><span class="k">관점</span><span class="t">' + esc(p.perspective) + "</span></div>";
+    h += hamburgerBox(p.hamburger);
     if (rows) h += '<div class="splan">' + rows + "</div>";
     var scoreVal = (p.sscore !== null && p.sscore !== undefined) ? p.sscore : p.sc;
     var scoreLbl = (p.sscore !== null && p.sscore !== undefined) ? "단타 " : "종합 ";
