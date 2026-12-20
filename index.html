@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>스윙 레이더 — 3,000종목 스윙 타점 스캐너</title>
-<meta name="description" content="국내·미국 3,000여 종목을 매일 장 마감 뒤 스캔해 날짜별 추천, 진입 타점, 지수 ETF, 급등 섹터를 정리하는 차트·수급 데이터 분석 도구. 무료 회원가입 후 전체 열람.">
+<meta name="description" content="국내·미국 3,000여 종목을 매일 장 마감 뒤 스캔해 날짜별 추천, 당일 단타, 진입 타점, 지수 ETF, 급등 섹터를 정리하는 차트·수급 데이터 분석 도구. 무료 회원가입 후 전체 열람.">
 <!-- 폰 바탕화면에 앱 아이콘으로 설치 -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -652,6 +652,33 @@
   .im-bar .im-here em{position:absolute;top:-17px;right:-9px;font-style:normal;font-size:10px;font-weight:800;color:#7a4a00;
     background:#ffd27a;padding:1px 5px;border-radius:6px;white-space:nowrap}
   .im-bar .im-here.im-tap em{pointer-events:none}
+
+  /* ── ⚡ 당일 단타 */
+  .scalp-banner{margin:0 0 9px;padding:10px 12px;border-radius:11px;font-size:12.5px;line-height:1.5;
+      font-weight:700;letter-spacing:-.01em;color:var(--ink);background:var(--wait-bg);border:1px solid var(--wait-line)}
+  .scalp-date{display:inline-block;margin:0 0 8px;padding:3px 9px;border-radius:999px;
+      font-size:11px;font-weight:700;color:var(--ink-2);background:var(--card);border:1px solid var(--line)}
+  .scalp-meta{margin:0 0 9px;font-size:11px;line-height:1.45;color:var(--muted)}
+  .splan{margin-top:9px;border:1px solid var(--line);border-radius:11px;background:var(--card-2);overflow:hidden}
+  .srow{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 7px;padding:8px 10px;border-top:1px solid var(--line)}
+  .srow:first-child{border-top:0}
+  .srow .k{flex:0 0 58px;font-size:11.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink-2)}
+  .srow .p{font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-.035em;
+      font-variant-numeric:tabular-nums;white-space:nowrap}
+  .srow .w{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink-2);
+      padding:1px 5px;border-radius:6px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+  .srow .r{flex:1 1 100%;padding-left:65px;font-style:normal;font-size:11px;line-height:1.35;color:var(--muted);
+      word-break:keep-all}
+  .srow.buy .k{color:var(--go)}
+  .srow.stop .k,.srow.stop .p{color:var(--no)}
+  .srow.stop .w{color:var(--no);border-color:var(--no-line);background:var(--no-bg)}
+  .srow.tgt .k,.srow.tgt .p{color:var(--tgt)}
+  .srow.tgt .w{color:var(--tgt);border-color:rgba(31,95,208,.30);background:var(--tgt-bg)}
+  .scalp-card .nm{font-size:16px}
+  .spv{display:flex;gap:7px;margin-top:8px;padding:8px 10px;border-radius:11px;background:var(--card-2);border:1px solid var(--line);
+      font-size:12px;line-height:1.5;letter-spacing:-.01em;word-break:keep-all}
+  .spv .k{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--wait);padding-top:2px;letter-spacing:.02em}
+  .spv .t{flex:1 1 auto;min-width:0;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -733,7 +760,7 @@
     days: (INIT.days || []).slice(),
     today: (INIT.today && INIT.today.picks) || [],
     dayCache: {}, dayLive: {},
-    entries: null, etfs: null, efilt: "all", feed: {}, rank: null, quotes: null,
+    entries: null, scalp: null, etfs: null, efilt: "all", feed: {}, rank: null, quotes: null,
     busy: {}, err: {},
     open: null, detail: {}, detailBusy: {},
     cint: {}, chart: {}, chartBusy: {}, chartSel: {},
@@ -814,7 +841,7 @@
     var totalTxt = a.total ? Number(a.total).toLocaleString("ko-KR") : "3,000";
     el.innerHTML = '<div class="in-top"><span class="in-tag">SWING RADAR · 공개 웹앱</span><span class="in-free">무료 회원가입</span></div>' +
       '<h2>' + esc(totalTxt) + '종목을 매일 장 마감 뒤 스캔해, 스윙 타점을 데이터로 정리합니다</h2>' +
-      '<p>국내 · 미국 <b>' + esc(totalTxt) + '종목</b>의 일봉 종가로 <b>날짜별 추천</b>, <b>진입 타점</b>, <b>지수 ETF 20개</b>, <b>급등</b>, <b>섹터별 종목</b>을 정리한 차트·수급 데이터 분석 도구예요. 비로그인 방문자도 각 탭의 <b>상위 3종목과 종합 의견</b>을 미리 볼 수 있고, 무료 회원가입하면 <b>전체 종목 · 일/주/월 차트 · 분할매수 계산기 · 관심종목</b>이 열립니다.</p>' +
+      '<p>국내 · 미국 <b>' + esc(totalTxt) + '종목</b>의 일봉 종가로 <b>날짜별 추천</b>, <b>⚡ 당일 단타</b>, <b>진입 타점</b>, <b>지수 ETF 20개</b>, <b>급등</b>, <b>섹터별 종목</b>을 정리한 차트·수급 데이터 분석 도구예요. 비로그인 방문자도 각 탭의 <b>상위 3종목과 종합 의견</b>을 미리 볼 수 있고, 무료 회원가입하면 <b>전체 종목 · 일/주/월 차트 · 분할매수 계산기 · 관심종목</b>이 열립니다.</p>' +
       '<div class="in-btns"><button class="lk-primary" data-act="signup">무료 회원가입</button>' +
       '<button class="lk-ghost" data-act="login">로그인</button></div>';
   }
@@ -1224,6 +1251,7 @@
     var qm = url.indexOf("?"), path = qm >= 0 ? url.slice(0, qm) : url, P = parseQS(qm >= 0 ? url.slice(qm + 1) : "");
     if (path === "api/load") return cachedJson("data/load.json");
     if (path === "api/entries") return cachedJson("data/entries.json");
+    if (path === "api/scalp") return cachedJson("data/scalp.json");
     if (path === "api/etfs"){
       return cachedJson("data/etfs.json").then(function(j){ if (P.live) ST.banner = LIVE_NOTE; return j; });
     }
@@ -1278,6 +1306,7 @@
   function tabs(){
     var t = [
       {key:"days", label:"📅 날짜별 추천"},
+      {key:"scalp", label:"⚡ 당일 단타", n:(ST.scalp && ST.scalp.items ? ST.scalp.items.length : 0)},
       {key:"entries", label:"🟢 진입 타점", n:(ST.entries && ST.entries.go_count !== undefined ? ST.entries.go_count : (ST.asof||ASOF).go)},
       {key:"etfs", label:"📊 지수 ETF", n:(ST.etfs && ST.etfs.items ? ST.etfs.items.length : ((INIT.etfs && INIT.etfs.n) || 0))},
       {key:"watch", label:"내 관심", n:ST.watch.length},
@@ -1325,6 +1354,7 @@
     document.getElementById("banner").innerHTML = b ? '<div class="banner">' + esc(b) + "</div>" :
       (ST.notice ? '<div class="banner ok">' + esc(ST.notice) + "</div>" : "");
     if (ST.tab === "days") renderDays();
+    else if (ST.tab === "scalp") renderScalp();
     else if (ST.tab === "entries") renderEntries();
     else if (ST.tab === "etfs") renderEtfs();
     else if (ST.tab === "watch") renderWatch();
@@ -2050,6 +2080,127 @@
     }).catch(function(){
       markBusy("etfs", false);
       ST.banner = "지수 ETF 데이터를 불러오지 못했어요";
+      render();
+    });
+  }
+
+  /* ══════════════════ ⚡ 당일 단타 */
+  function scalpWon(v){ return (v === null || v === undefined || isNaN(v)) ? "" : money(v, 0) + "원"; }
+  function scalpRow(cls, k, price, weightTxt, extra){
+    var hasP = !(price === null || price === undefined || isNaN(price));
+    if (!hasP && !weightTxt && !extra) return "";
+    var r = '<div class="srow ' + cls + '"><span class="k">' + esc(k) + "</span>";
+    if (hasP) r += '<b class="p">' + esc(scalpWon(price)) + "</b>";
+    if (weightTxt) r += '<span class="w">' + esc(weightTxt) + "</span>";
+    if (extra) r += '<em class="r">' + esc("— " + extra) + "</em>";
+    return r + "</div>";
+  }
+  function scalpCard(p){
+    var sig = sigOf({sig: p.sig});
+    var buy = (p.buy || []).slice().sort(function(a, b){ return (a.t || 0) - (b.t || 0); });
+    var stop = p.stop || {};
+    var sell0 = (p.sell && p.sell[0]) || null;
+    var vrTxt = (p.vr === null || p.vr === undefined || isNaN(p.vr)) ? "" : Number(p.vr).toFixed(2) + "배";
+    var rows = "";
+    buy.forEach(function(b, i){
+      var t = (b.t === null || b.t === undefined) ? (i + 1) : b.t;
+      var w = (b.w === null || b.w === undefined || b.w === "") ? "" : (b.w + "%");
+      rows += scalpRow("buy", t + "차 매수", b.p, w, b.label || "");
+    });
+    if ((stop.p !== null && stop.p !== undefined) || (stop.pct !== null && stop.pct !== undefined && !isNaN(stop.pct))){
+      var sp = (stop.pct === null || stop.pct === undefined || isNaN(stop.pct)) ? "" : pct(stop.pct, 1);
+      rows += scalpRow("stop", "손절", stop.p, sp, stop.label || "");
+    }
+    if (sell0 && ((sell0.p !== null && sell0.p !== undefined) || (sell0.ret !== null && sell0.ret !== undefined && !isNaN(sell0.ret)))){
+      var sr = (sell0.ret === null || sell0.ret === undefined || isNaN(sell0.ret)) ? "" : pct(sell0.ret, 1);
+      rows += scalpRow("tgt", "1차 목표", sell0.p, sr, sell0.label || "");
+    }
+    var h = '<article class="card scalp-card" data-sym="' + esc(p.symbol) + '" data-sig="' + sig.code + '">';
+    h += '<div class="tap" data-act="open" data-sym="' + esc(p.symbol) + '" role="button" tabindex="0">';
+    h += '<div class="c-top"><div class="id"><span class="nm">' + esc(p.name) + "</span>" +
+         '<span class="tk">' + esc(p.symbol) + " · " + esc(marketText(p.market)) + "</span></div>" +
+         '<div class="side"><span class="badge ' + sig.code + '"><i></i>' + esc(sig.label) + "</span>" +
+         (vrTxt ? '<span class="score">거래량 <b>' + esc(vrTxt) + "</b></span>" : "") + "</div></div>";
+    h += '<div class="c-price"><b class="px">' + esc(scalpWon(p.price)) + "</b>" +
+         '<span class="chg ' + pctCls(p.chg) + '">' + pct(p.chg, 2) + "</span></div>";
+    if (p.perspective) h += '<div class="spv"><span class="k">관점</span><span class="t">' + esc(p.perspective) + "</span></div>";
+    if (rows) h += '<div class="splan">' + rows + "</div>";
+    var scoreVal = (p.sscore !== null && p.sscore !== undefined) ? p.sscore : p.sc;
+    var scoreLbl = (p.sscore !== null && p.sscore !== undefined) ? "단타 " : "종합 ";
+    if ((scoreVal !== null && scoreVal !== undefined) || (p.rsi !== null && p.rsi !== undefined)){
+      h += '<div class="c-foot">' +
+           (scoreVal !== null && scoreVal !== undefined ? '<span class="rr">' + scoreLbl + esc(Math.round(scoreVal)) + "점</span>" : "") +
+           (p.rsi !== null && p.rsi !== undefined ? "<span>· RSI " + Math.round(p.rsi) + "</span>" : "") +
+           '<span class="chev">▼</span></div>';
+    }
+    h += "</div></article>";
+    return h;
+  }
+  function scalpOpinion(J, items, go, wait, no){
+    var sub = (J.date ? J.date + " 스캔" : "") + (items.length ? " · 국장 후보 " + items.length + "종목" : "");
+    if (!items.length){
+      return opBox(sub, [
+        {k: "결론", v: "<b>오늘은 국장 당일 단타 관찰 후보가 없어요</b>" +
+          (J.kr_count !== undefined && J.kr_count !== null ? " — 국장 " + J.kr_count + "종목 중 조건 통과 없음." : ".")},
+        {k: "전략", v: "후보가 없을 때는 관찰만 합니다 — 추격하지 말고 다음 스캔을 기다려 주세요."}
+      ]);
+    }
+    var top = items[0];
+    var line1 = "오늘 국장 당일 단타 관찰 후보 <b>" + items.length + "</b>종목 — 진입 <b>" + go + "</b> · 눌림 대기 <b>" + wait + "</b>" +
+      (no ? " · 추격 금지 <b>" + no + "</b>" : "") +
+      (J.date ? " (" + esc(J.date) + " 스캔 기준)" : "") + ". 당일 거래대금 상위권에서 끼(거래량·변동폭)와 일봉·5분봉 추세추종 흐름을 함께 본 결과예요.";
+    var line2 = "대표 <b>" + esc(top.name) + "</b> — " + esc(top.perspective || "");
+    var line3 = "관찰 후보일 뿐 매수 신호가 아니에요 — 9:30까지 눌림 확인, -2% 손절, +3~4% 익절, 14:30 정리 원칙.";
+    return opBox(sub, [
+      {k: "결론", v: line1},
+      {k: "근거", v: line2},
+      {k: "전략", v: line3}
+    ]);
+  }
+  function renderScalp(){
+    var J = ST.scalp;
+    var h = '<div class="scalp-banner" role="note">※ 매수 신호가 아닌 관찰 후보입니다. 9:30까지 눌림 확인, -2% 손절, +3~4% 익절, 14:30 정리.</div>';
+    if (!J){
+      $body.innerHTML = h + '<div class="skel"></div><div class="skel"></div>';
+      if (!ST.busy.scalp) loadScalp();
+      return;
+    }
+    var items = J.items || [];
+    var go = 0, wait = 0, no = 0;
+    items.forEach(function(p){ if (p.sig === "go") go++; else if (p.sig === "wait") wait++; else no++; });
+    h += scalpOpinion(J, items, go, wait, no);
+    h += '<div class="sum"><span class="kbadge live">최신 스캔</span>' +
+         "<span>국장 후보 <b>" + items.length + "</b></span>" +
+         '<span>진입 <b style="color:var(--go)">' + go + '</b> · 대기 <b style="color:var(--wait)">' + wait + "</b>" +
+         (no ? ' · 추격금지 <b style="color:var(--no)">' + no + "</b>" : "") + "</span>" +
+         (J.date ? "<span>" + esc(J.date) + " 스캔</span>" : "") + "</div>";
+    h += '<div class="scalp-meta">국장 당일 거래대금 상위권 중 끼(거래량·변동폭)와 일봉·5분봉 추세추종 흐름을 함께 본 관찰 후보 최대 5개 · 카드를 누르면 상세 시세·차트</div>';
+    if ((J.tv_date || J.trade_date) && J.date && (J.tv_date || J.trade_date) !== J.date){
+      h += '<div class="scalp-date">최근 거래일(' + esc(J.tv_date || J.trade_date) + ") 거래대금 기준</div>";
+    }
+    if (!items.length){
+      $body.innerHTML = h + '<div class="msg"><b>오늘은 국장 후보 없음</b>국장 종목 중 관찰 후보가 없어요. 다음 스캔 뒤 다시 확인해 주세요.</div>';
+      return;
+    }
+    var vis = isMember() ? items : items.slice(0, GUEST_PREVIEW);
+    var cards = "";
+    vis.forEach(function(p){ cards += scalpCard(p); });
+    if (!isMember() && items.length > GUEST_PREVIEW) cards += lockCard(items.length);
+    $body.innerHTML = h + '<div class="list">' + cards + "</div>";
+  }
+  function loadScalp(){
+    if (ST.busy.scalp) return;
+    markBusy("scalp", true);
+    ST.banner = "";
+    if (ST.tab === "scalp") render();
+    get("api/scalp").then(function(j){
+      markBusy("scalp", false);
+      if (j && j.ok) ST.scalp = j;
+      else ST.banner = (j && j.error) || "당일 단타 후보를 불러오지 못했어요";
+      render();
+    }).catch(function(){
+      markBusy("scalp", false);
+      ST.banner = "당일 단타 후보를 불러오지 못했어요";
       render();
     });
   }
@@ -2911,6 +3062,7 @@
     try { sessionStorage.setItem(TAB_KEY, key); } catch(e){}
     render();
     try { window.scrollTo(0, 0); } catch(e){}
+    if (key === "scalp" && !ST.scalp) loadScalp();
     if (key === "entries" && !ST.entries) loadEntries();
     if (key === "etfs" && !ST.etfs) loadEtfs(false);
     if (key === "rank" && !ST.rank) loadRank();
@@ -3006,6 +3158,7 @@
       ST.banner = "";
       ST.chart = {}; ST.chartBusy = {};
       if (ST.tab === "days"){ delete ST.dayCache[ST.date]; loadDayLive(); }
+      else if (ST.tab === "scalp"){ ST.scalp = null; loadScalp(); }
       else if (ST.tab === "entries"){ ST.entries = null; loadEntries(); }
       else if (ST.tab === "rank"){ ST.rank = null; loadRank(); }
       else if (ST.tab === "watch"){ if (isMember()) loadQuotes(); }
@@ -3058,6 +3211,7 @@
     if (ST.etfs && ST.etfs.items) lists.push(ST.etfs.items);
     if (ST.today) lists.push(ST.today);
     for (var dk in ST.dayCache){ if (ST.dayCache[dk] && ST.dayCache[dk].picks) lists.push(ST.dayCache[dk].picks); }
+    if (ST.scalp && ST.scalp.items) lists.push(ST.scalp.items);
     if (ST.entries) lists.push(ST.entries.items || [], ST.entries.near || []);
     if (ST.rank && ST.rank.items) lists.push(ST.rank.items);
     for (var fk in ST.feed){ if (ST.feed[fk] && ST.feed[fk].items) lists.push(ST.feed[fk].items); }
@@ -3262,6 +3416,7 @@
     var saved = sessionStorage.getItem(TAB_KEY);
     if (saved) ST.tab = saved;
   } catch(e){}
+  if (ST.tab === "scalp" && !ST.scalp) loadScalp();
   if (ST.tab === "entries" && !ST.entries) loadEntries();
   if (ST.tab === "etfs" && !ST.etfs) loadEtfs(false);
   if (ST.tab === "rank" && !ST.rank) loadRank();
