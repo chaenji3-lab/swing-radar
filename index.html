@@ -1754,7 +1754,7 @@
       h += '<div class="note" style="margin:0 0 9px">과거 날짜는 <b>그날까지의 일봉만으로 같은 기준</b>을 적용해 재현한 시뮬레이션이에요. ' +
            "추천일 이후 저가가 매수가에 닿았는지(체결)를 반영해 평단과 수익률을 계산했습니다.</div>";
     } else if (picks.length && picks[0].sup){
-      h += '<div class="note" style="margin:0 0 9px">오늘 추천은 <b>주도 섹터 · 외인·기관 수급 연속성 · 거래대금(유동성) · 진입 타점</b>을 합친 종합점수 순입니다. ' +
+      h += '<div class="note" style="margin:0 0 9px">오늘 추천은 <b>주도 섹터 · 외인·기관 수급 연속성 · 거래대금(유동성) · 진입 타점</b>을 합친 종합점수 순입니다. 모든 조건 공통으로 <b>시가총액 3,000억 원 이상</b>(미국 약 $220M, ETF 예외)만 담습니다. ' +
            "<b>외인/기관 N일 연속</b>은 최근 거래일부터 거슬러 센 실제 순매수 기록이에요.</div>";
     }
     if (!picks.length){
@@ -2401,7 +2401,7 @@
            (hs.chase ? " · 추격 주의 <b style=\"color:var(--no)\">" + hs.chase + "</b>" : "") +
            (hs.stop ? " · 손절 이탈 <b style=\"color:var(--no)\">" + hs.stop + "</b>" : "") + "</div>";
     }
-    h += '<div class="scalp-meta">국장 당일 거래대금 상위권 중 끼(거래량·변동폭)와 일봉·5분봉 추세추종 흐름을 함께 본 관찰 후보 최대 5개 · 카드를 누르면 상세 시세·차트' + (J.live_count ? " · 장중 실시간 현재가 " + J.live_count + "종목 반영" : "") + '</div>';
+    h += '<div class="scalp-meta">시가총액 3,000억 원 이상 국장 전 종목(코스피·코스닥) 중 당일 거래대금 상위권에서 끼(거래량·변동폭)와 일봉·5분봉 추세추종 흐름을 함께 본 관찰 후보 최대 5개 · 카드를 누르면 상세 시세·차트' + (J.live_count ? " · 장중 실시간 현재가 " + J.live_count + "종목 반영" : "") + '</div>';
     if (J.quote_source === "naver_realtime" && J.quote_time){
       h += '<div class="scalp-meta">⚡ 네이버 실시간 ' + esc(J.quote_time) + ' 기준(0초 지연) — 현재가·당일 거래대금·1분봉 햄버거·5분봉 추세</div>';
     } else if (J.quote_source === "yahoo_delayed"){
@@ -2528,7 +2528,7 @@
     if (fb) h += '<div class="flowline" style="margin-top:7px">' + fb + '</div>';
     h += '<div class="spv" style="margin-top:8px"><span class="k">관점</span><span class="t">' + esc(stochPerspective(p)) + '</span></div>';
     if (p.note) h += '<div class="sup-note">' + esc(p.note) + '</div>';
-    h += '<div class="sup-note">Slow %K = Fast %K(5)의 3일 단순이동평균 · Slow %D = Slow %K의 3일 단순이동평균 · ' + esc(p.date || "") + ' 일봉 종가 기준 · Slow %K ≤ 20 과매도</div>';
+    h += '<div class="sup-note">Slow %K = Fast %K(5)의 3일 단순이동평균 · Slow %D = Slow %K의 3일 단순이동평균 · ' + esc(p.date || "") + ' 일봉 종가 기준 · Slow %K ≤ 20 과매도 · 시총 3,000억 이상(ETF 예외)</div>';
     return h + '</div></div>';
   }
   function stochDetail(p){
@@ -2710,7 +2710,7 @@
       '</div>';
     h += stochOpinion(J, all, shown, typ, mkt);
     h += '<div class="note" style="margin:0 0 9px"><b>스토캐스틱 슬로우(5·3·3)</b> — Fast %K(5)=(종가−5일 최저)/(5일 최고−5일 최저)×100 → Slow %K=Fast %K의 3일 SMA → Slow %D=Slow %K의 3일 SMA. ' +
-      '최신 일봉 <b>Slow %K ≤ 20</b> 과매도 종목·ETF만 모았어요. 기준봉 ' + esc((all[0] && all[0].date) || "") + ' 종가 · ETF ' + (c.etf_total || 0) + '개 포함.</div>';
+      '최신 일봉 <b>Slow %K ≤ 20</b> 과매도 종목·ETF만 모았어요(개별주는 <b>시총 3,000억 원 이상</b> · 미국 약 $220M, ETF 예외). 기준봉 ' + esc((all[0] && all[0].date) || "") + ' 종가 · ETF ' + (c.etf_total || 0) + '개 포함.</div>';
     if (!shown.length){
       $body.innerHTML = h + '<div class="msg"><b>고른 조건에 맞는 종목이 없어요</b>다른 필터를 눌러 보세요.</div>';
       return;
@@ -2874,9 +2874,9 @@
       '</div>';
     h += tstOpinion(J, all, shown, typ, mkt);
     h += '<div class="note" style="margin:0 0 9px"><b>3중 스토캐스틱</b> — Slow %K = Fast %K(N)의 M1일 SMA, Slow %D = Slow %K의 M2일 SMA. ' +
-      '최신 일봉 <b>5·3·3 ≤ 20 · 10·6·6 ≤ 30 · 20·12·12 ≤ 40</b>을 <b>모두</b> 만족하는 종목·ETF만 모았어요. 기준봉 ' +
+      '최신 일봉 <b>5·3·3 ≤ 20 · 10·6·6 ≤ 30 · 20·12·12 ≤ 40</b>을 <b>모두</b> 만족하는 종목·ETF만 모았어요(개별주는 <b>시총 3,000억 원 이상</b> · 미국 약 $220M, ETF 예외). 기준봉 ' +
       esc((all[0] && all[0].date) || "") + ' 종가 · ETF ' + (c.etf_total || 0) + '개 포함. ' +
-      '미국 개별주는 <b>서학개미 선호 주요 종목 기준</b>으로만 추려요.</div>';
+      '개별주는 <b>시총 3,000억 원 이상</b>(미국 약 $220M), 미국 개별주는 <b>서학개미 선호 주요 종목 기준</b>으로만 추려요. ETF 는 시총 예외.</div>';
     if (!shown.length){
       $body.innerHTML = h + '<div class="msg"><b>고른 조건에 맞는 종목이 없어요</b>다른 필터를 눌러 보세요.</div>';
       return;
@@ -3086,7 +3086,7 @@
     h += '<div class="note" style="margin:0 0 9px"><b>스토 눌림 급등</b> — Slow %K = Fast %K(N)의 M1일 SMA, Slow %D = Slow %K의 M2일 SMA. ' +
       '최신 일봉에서 <b>5·3·3 ≤ 20 · 20·12·12 ≥ 50</b>을 기본으로, <b>패턴 A(5·10 바닥 · 20↑)</b>는 10·6·6 ≤ 30, <b>패턴 B(5 바닥 · 10·20↑)</b>는 10·6·6 ≥ 45예요. ' +
       '기준봉 ' + esc((all[0] && all[0].date) || "") + ' 종가 · ETF ' + (c.etf_total || 0) + '개(방산 1배·레버리지 포함) 포함. ' +
-      '미국 개별주는 <b>서학개미 선호 주요 종목 기준</b>으로만 추려요.</div>';
+      '개별주는 <b>시총 3,000억 원 이상</b>(미국 약 $220M), 미국 개별주는 <b>서학개미 선호 주요 종목 기준</b>으로만 추려요. ETF 는 시총 예외.</div>';
     if (!shown.length){
       $body.innerHTML = h + '<div class="msg"><b>고른 조건에 맞는 종목이 없어요</b>다른 필터를 눌러 보세요.</div>';
       return;
@@ -3330,7 +3330,7 @@
     var line2 = "최고 등락률 <b>" + esc(top.name || top.symbol) + "</b> " + pct(rotNum(top.chg), 2) +
       " · 거래대금 " + surgeTvTxt(top.trading_value) + ".";
     if (ent.length) line2 += " 지금 타점권: " + ent.map(function(p){ return "<b>" + esc(p.name || p.symbol) + "</b>"; }).join(" · ") + ".";
-    var line3 = "🔥 장중 급등 = 거래대금이 몰리며 등락률 기준(+10% 이상 & 500억↑, 또는 +5% 이상 & 1,000억↑)을 넘어 새로 포착된 종목이에요. " +
+    var line3 = "🔥 장중 급등 = 거래대금이 몰리며 등락률 기준(+10% 이상 & 500억↑, 또는 +5% 이상 & 1,000억↑)과 <b>시가총액 3,000억 원 이상</b>을 넘어 새로 포착된 종목이에요. " +
       "⚡ 당일단타 타점은 네이버 1분봉 기준 VWAP과 🍔 햄버거(최대 거래대금 양봉) 눌림 1·2차 매수·손절가로 계산합니다. 매수 신호가 아닌 관찰 자료예요.";
     return opBox(sub, [{k: "결론", v: line1}, {k: "근거", v: line2}, {k: "보는 법", v: line3}]);
   }
