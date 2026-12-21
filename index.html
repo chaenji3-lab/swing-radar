@@ -3483,10 +3483,10 @@
       return opBox(sub, [{k: "결과", v: "<b>이 날짜에는 순환매 기록이 없어요.</b>"}]);
     }
     var avg = [];
-    secs.forEach(function(s){ var v = rotAvg(s); if (v !== null) avg.push(v); });
+    shown.forEach(function(s){ var v = rotAvg(s); if (v !== null) avg.push(v); });
     var avgAll = avg.length ? avg.reduce(function(a, b){ return a + b; }, 0) / avg.length : null;
     var best = null;
-    secs.forEach(function(s){ var v = rotAvg(s); if (v !== null && (!best || v > best.v)) best = {name: s.name, v: v}; });
+    shown.forEach(function(s){ var v = rotAvg(s); if (v !== null && (!best || v > best.v)) best = {name: s.name, v: v}; });
     var items = 0, etfs = 0;
     shown.forEach(function(s){ items += (s.leaders || []).length; etfs += (s.etfs || []).length; });
     var line1 = "<b>" + cur + "</b> 장중 순환매 <b>" + shown.length + "섹터</b>" + (rsec === "all" ? "" : " — " + esc(rsec) + "") +
