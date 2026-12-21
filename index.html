@@ -2168,7 +2168,7 @@
          (vrTxt ? '<span class="score">거래량 <b>' + esc(vrTxt) + "</b></span>" : "") + "</div></div>";
     h += '<div class="c-price"><b class="px">' + esc(scalpWon(p.price)) + "</b>" +
          '<span class="chg ' + pctCls(p.chg) + '">' + pct(p.chg, 2) + "</span>" +
-         (p.live ? '<span class="ltag">장중 실시간</span>' : "") + "</div>";
+         (p.live ? '<span class="ltag">장중 실시간' + (p.quote_source === "naver_realtime" && p.quote_time ? " · 네이버 " + esc(p.quote_time) : "") + '</span>' : "") + "</div>";
     if (p.perspective) h += '<div class="spv"><span class="k">관점</span><span class="t">' + esc(p.perspective) + "</span></div>";
     h += hamburgerBox(p.hamburger);
     if (rows) h += '<div class="splan">' + rows + "</div>";
@@ -2230,6 +2230,11 @@
            (hs.stop ? " · 손절 이탈 <b style=\"color:var(--no)\">" + hs.stop + "</b>" : "") + "</div>";
     }
     h += '<div class="scalp-meta">국장 당일 거래대금 상위권 중 끼(거래량·변동폭)와 일봉·5분봉 추세추종 흐름을 함께 본 관찰 후보 최대 5개 · 카드를 누르면 상세 시세·차트' + (J.live_count ? " · 장중 실시간 현재가 " + J.live_count + "종목 반영" : "") + '</div>';
+    if (J.quote_source === "naver_realtime" && J.quote_time){
+      h += '<div class="scalp-meta">⚡ 네이버 실시간 ' + esc(J.quote_time) + ' 기준(0초 지연) — 현재가·당일 거래대금·1분봉 햄버거·5분봉 추세</div>';
+    } else if (J.quote_source === "yahoo_delayed"){
+      h += '<div class="scalp-meta">야후 지연 시세 기준(약 20분 지연) — 네이버 실시간 연결 실패</div>';
+    }
     if ((J.tv_date || J.trade_date) && J.date && (J.tv_date || J.trade_date) !== J.date){
       h += '<div class="scalp-date">최근 거래일(' + esc(J.tv_date || J.trade_date) + ") 거래대금 기준</div>";
     }
