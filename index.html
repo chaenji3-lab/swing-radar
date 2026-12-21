@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>스윙 레이더 — 3,000종목 스윙 타점 스캐너</title>
-<meta name="description" content="국내·미국 3,000여 종목을 매일 장 마감 뒤 스캔해 날짜별 추천, 당일 단타, 진입 타점, 지수 ETF, 스토캐스틱 슬로우 5·3·3 20↓, 급등 섹터를 정리하는 차트·수급 데이터 분석 도구. 무료 회원가입 후 전체 열람.">
+<meta name="description" content="국내·미국 3,000여 종목을 매일 장 마감 뒤 스캔해 날짜별 추천, 당일 단타, 진입 타점, 지수 ETF, 스토캐스틱 슬로우 5·3·3 20↓, 3중 스토캐스틱(5·3·3 ≤20·10·6·6 ≤30·20·12·12 ≤40), 급등 섹터를 정리하는 차트·수급 데이터 분석 도구. 무료 회원가입 후 전체 열람.">
 <!-- 폰 바탕화면에 앱 아이콘으로 설치 -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -738,6 +738,18 @@
   .stsec-b em.iss{color:var(--no);background:var(--no-bg)}
   .stsec-b em.out{color:var(--go);background:var(--go-bg)}
   .stsec-src{margin-top:4px;font-family:var(--mono);font-size:9px;color:var(--muted);line-height:1.4;word-break:keep-all}
+  /* ── 📉 3중 스토 (5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40) */
+  .tgrid{display:flex;flex-direction:column;gap:4px;margin-top:9px}
+  .trow{display:grid;grid-template-columns:54px 1fr 1fr 72px;align-items:center;gap:4px 5px;border:1px solid var(--line);border-radius:9px;background:var(--card-2);padding:5px 7px;min-width:0}
+  .trow .tp{font-size:10px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+  .trow b{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .trow b.k{color:var(--no)}
+  .trow .tc{font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 4px;text-align:center;white-space:nowrap;border:1px solid var(--go-line);background:var(--go-bg);color:var(--go)}
+  .trow .tc.no{border-color:var(--no-line);background:var(--no-bg);color:var(--no)}
+  .trow .tbar{grid-column:1 / -1;height:4px;border-radius:99px;background:var(--line);position:relative;overflow:hidden}
+  .trow .tbar i{position:absolute;left:0;top:0;bottom:0;background:var(--tgt-bg);border-right:1px solid var(--tgt)}
+  .trow .tbar u{position:absolute;top:-1px;bottom:-1px;width:2px;margin-left:-1px;background:var(--ink)}
+  .tstoch-card .nm{font-size:15.5px}
 
 </style>
 </head>
@@ -820,7 +832,8 @@
     days: (INIT.days || []).slice(),
     today: (INIT.today && INIT.today.picks) || [],
     dayCache: {}, dayLive: {},
-    entries: null, scalp: null, etfs: null, efilt: "all", stoch: null, stype: "all", smkt: "all", feed: {}, rank: null, quotes: null,
+    entries: null, scalp: null, etfs: null, efilt: "all", stoch: null, stype: "all", smkt: "all",
+    tstoch: null, ttype: "all", tmkt: "all", feed: {}, rank: null, quotes: null,
     busy: {}, err: {},
     open: null, detail: {}, detailBusy: {},
     cint: {}, chart: {}, chartBusy: {}, chartSel: {},
@@ -901,7 +914,7 @@
     var totalTxt = a.total ? Number(a.total).toLocaleString("ko-KR") : "3,000";
     el.innerHTML = '<div class="in-top"><span class="in-tag">SWING RADAR · 공개 웹앱</span><span class="in-free">무료 회원가입</span></div>' +
       '<h2>' + esc(totalTxt) + '종목을 매일 장 마감 뒤 스캔해, 스윙 타점을 데이터로 정리합니다</h2>' +
-      '<p>국내 · 미국 <b>' + esc(totalTxt) + '종목</b>의 일봉 종가로 <b>날짜별 추천</b>, <b>⚡ 당일 단타</b>, <b>진입 타점</b>, <b>지수 ETF 20개</b>, <b>📉 스토캐스틱 20↓</b>, <b>급등</b>, <b>섹터별 종목</b>을 정리한 차트·수급 데이터 분석 도구예요. 비로그인 방문자도 각 탭의 <b>상위 3종목과 종합 의견</b>을 미리 볼 수 있고, 무료 회원가입하면 <b>전체 종목 · 일/주/월 차트 · 분할매수 계산기 · 관심종목</b>이 열립니다.</p>' +
+      '<p>국내 · 미국 <b>' + esc(totalTxt) + '종목</b>의 일봉 종가로 <b>날짜별 추천</b>, <b>⚡ 당일 단타</b>, <b>진입 타점</b>, <b>지수 ETF 20개</b>, <b>📉 스토캐스틱 20↓</b>, <b>📉 3중 스토</b>, <b>급등</b>, <b>섹터별 종목</b>을 정리한 차트·수급 데이터 분석 도구예요. 비로그인 방문자도 각 탭의 <b>상위 3종목과 종합 의견</b>을 미리 볼 수 있고, 무료 회원가입하면 <b>전체 종목 · 일/주/월 차트 · 분할매수 계산기 · 관심종목</b>이 열립니다.</p>' +
       '<div class="in-btns"><button class="lk-primary" data-act="signup">무료 회원가입</button>' +
       '<button class="lk-ghost" data-act="login">로그인</button></div>';
   }
@@ -1002,6 +1015,7 @@
       if (ST.tab === "entries" && !ST.entries) loadEntries();
       if (ST.tab === "etfs" && !ST.etfs) loadEtfs(false);
       if (ST.tab === "stoch" && !ST.stoch) loadStoch();
+      if (ST.tab === "tstoch" && !ST.tstoch) loadTstoch();
       if (ST.tab === "rank" && !ST.rank) loadRank();
       if (ST.tab === "watch") loadQuotes();
       if (ST.tab === "other") loadQuotes();
@@ -1314,6 +1328,7 @@
     if (path === "api/entries") return cachedJson("data/entries.json");
     if (path === "api/scalp") return cachedJson("data/scalp.json");
     if (path === "api/stochastic") return cachedJson("data/stochastic.json");
+    if (path === "api/triple-stochastic") return cachedJson("data/triple_stochastic.json");
     if (path === "api/etfs"){
       return cachedJson("data/etfs.json").then(function(j){ if (P.live) ST.banner = LIVE_NOTE; return j; });
     }
@@ -1372,6 +1387,7 @@
       {key:"entries", label:"🟢 진입 타점", n:(ST.entries && ST.entries.go_count !== undefined ? ST.entries.go_count : (ST.asof||ASOF).go)},
       {key:"etfs", label:"📊 지수 ETF", n:(ST.etfs && ST.etfs.items ? ST.etfs.items.length : ((INIT.etfs && INIT.etfs.n) || 0))},
       {key:"stoch", label:"📉 스토캐스틱 20↓", n:(ST.stoch && ST.stoch.items ? ST.stoch.items.length : ((INIT.stoch && INIT.stoch.hit) || 0))},
+      {key:"tstoch", label:"📉 3중 스토", n:(ST.tstoch && ST.tstoch.items ? ST.tstoch.items.length : ((INIT.triple && INIT.triple.hit) || 0))},
       {key:"watch", label:"내 관심", n:ST.watch.length},
       {key:"rank", label:"🔥 급등"}
     ];
@@ -1421,6 +1437,7 @@
     else if (ST.tab === "entries") renderEntries();
     else if (ST.tab === "etfs") renderEtfs();
     else if (ST.tab === "stoch") renderStoch();
+    else if (ST.tab === "tstoch") renderTstoch();
     else if (ST.tab === "watch") renderWatch();
     else if (ST.tab === "rank") renderRank();
     else if (ST.tab.indexOf("sector:") === 0) renderSector(ST.tab.slice(7));
@@ -2409,7 +2426,7 @@
     var info = {name: p.name, market: p.market, currency: p.currency, price: p.price};
     var h = '<div class="detail">';
     h += chartBox(p.symbol, info);
-    h += stochBox(p);
+    h += p.triple ? tstochBox(p) : stochBox(p);
     if (p.etf) h += etfBox(p);
     else h += '<div class="note" style="margin:0 0 10px">추세·수급·분할매수 타점은 <b>날짜별 추천 · 진입 타점</b> 탭에서 전체 열람하면 이 종목의 상세 자료로 볼 수 있어요.</div>';
     h += '<div class="d-foot"><span>' + esc(p.date || "") + ' 일봉 종가 · 스토캐스틱 슬로우(5·3·3) · Slow %K ' + stochFix(p.k) + ' · %D ' + stochFix(p.d) + '</span></div>';
@@ -2608,6 +2625,170 @@
     }).catch(function(){
       markBusy("stoch", false);
       ST.banner = "스토캐스틱 데이터를 불러오지 못했어요";
+      render();
+    });
+  }
+
+  /* ══════════════════ 📉 3중 스토 (5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40) */
+  function tstochItems(){ return (ST.tstoch && ST.tstoch.items) || []; }
+  var TST_SPECS = [
+    {key:"p5", lbl:"5·3·3", kf:"k", df:"d", max:20},
+    {key:"p10", lbl:"10·6·6", kf:"k10", df:"d10", max:30},
+    {key:"p20", lbl:"20·12·12", kf:"k20", df:"d20", max:40}
+  ];
+  function tstPass(v, max){ return v !== null && v !== undefined && !isNaN(v) && Number(v) <= max; }
+  /* 관점 — 데이터 사실만(투자 권유·단정 표현 없음) */
+  function tstPerspective(p){
+    var s = "세 주기 Slow %K가 모두 기준 아래예요 — 5·3·3 " + stochFix(p.k) + "(≤20) · 10·6·6 " + stochFix(p.k10) + "(≤30) · 20·12·12 " + stochFix(p.k20) + "(≤40).";
+    if (p.state === "golden") s = "5·3·3 Slow %K " + stochFix(p.k) + "가 %D(" + stochFix(p.d) + ")를 상향 돌파한 골든크로스예요. " + s;
+    else if (p.state === "rebound") s = "5·3·3 Slow %K " + stochFix(p.k) + "가 전일보다 올라 반등을 시도 중이지만 아직 %D(" + stochFix(p.d) + ") 아래예요. " + s;
+    else s = "5·3·3 Slow %K " + stochFix(p.k) + "가 전일보다 내려 과매도 흐름이 이어지고 있어요(%D " + stochFix(p.d) + "). " + s;
+    if (p.rsi !== null && p.rsi !== undefined) s += " RSI " + stochFix(p.rsi, 1) + (p.rsi <= 30 ? "로 과매도권." : ".");
+    if (p.etf && p.bench) s += " " + p.bench + " 추종 ETF예요.";
+    var fl = p.flow;
+    if (fl && fl.k === "kr" && fl.grade === "both") s += " 외인·기관이 5일간 동반 순매수(외인 " + amtEokFine(fl.fx5) + "·기관 " + amtEokFine(fl.og5) + ")로 수급이 받쳐주고 있어요.";
+    else if (fl && fl.k === "kr" && fl.grade === "netbuy") s += " 5일 수급은 순매수(" + amtEokFine(fl.sum5) + ")예요.";
+    else if (fl && fl.k === "kr" && fl.grade === "sell") s += " 5일 수급은 순매도(" + amtEokFine(fl.sum5) + ")로 약해요.";
+    else if (fl && fl.k === "us" && fl.rvol !== null && fl.rvol !== undefined) s += " 미국 종목은 외인·기관 수급 대신 거래대금이 20일 평균의 " + Number(fl.rvol).toFixed(2) + "배예요.";
+    return s;
+  }
+  function tstRows(p){
+    var h = '<div class="tgrid">';
+    TST_SPECS.forEach(function(sp){
+      var kv = p[sp.kf], dv = p[sp.df], ok = tstPass(kv, sp.max);
+      var has = kv !== null && kv !== undefined && !isNaN(kv);
+      var pos = Math.max(0, Math.min(100, has ? Number(kv) : 0));
+      h += '<div class="trow"><span class="tp">' + sp.lbl + '</span>' +
+           '<b class="k">K ' + stochFix(kv) + '</b><b>D ' + stochFix(dv) + '</b>' +
+           '<span class="tc' + (ok ? "" : " no") + '">' + (ok ? "≤" + sp.max + " 충족" : "> " + sp.max) + '</span>' +
+           '<span class="tbar" aria-hidden="true"><i style="width:' + sp.max + '%"></i>' +
+           (has ? '<u style="left:' + pos + '%"></u>' : '') + '</span></div>';
+    });
+    return h + '</div>';
+  }
+  function tstochBox(p){
+    var h = '<div class="supbox"><div class="sup-h"><b>3중 스토캐스틱 슬로우</b><span>' + esc(stochStateLabel(p.state)) + ' · 3중 충족</span></div><div class="sup-b">';
+    h += tstRows(p);
+    var fb = stochFlowBadges(p);
+    if (fb) h += '<div class="flowline" style="margin-top:7px">' + fb + '</div>';
+    h += '<div class="spv" style="margin-top:8px"><span class="k">관점</span><span class="t">' + esc(tstPerspective(p)) + '</span></div>';
+    if (p.note) h += '<div class="sup-note">' + esc(p.note) + '</div>';
+    h += '<div class="sup-note">5·3·3 ≤ 20 · 10·6·6 ≤ 30 · 20·12·12 ≤ 40 동시 충족 · ' + esc(p.date || "") + ' 일봉 종가 기준 · 하단 차트에 세 지표가 모두 그려져 있어요.</div>';
+    return h + '</div></div>';
+  }
+  function tstCard(p){
+    var tone = stochTone(p.state);
+    var sub = esc(p.symbol) + " · " + esc(marketText(p.market));
+    if (p.etf) sub += " · ETF" + (p.bench ? " · " + esc(p.bench) + " 추종" : "");
+    else if (p.sector && p.sector !== "other") sub += " · " + esc(secLabel(p.sector));
+    var h = '<article class="card tstoch-card" data-sym="' + esc(p.symbol) + '" data-sig="' + tone + '">';
+    h += '<div class="tap" data-act="open" data-sym="' + esc(p.symbol) + '" role="button" tabindex="0">';
+    h += '<div class="c-top"><div class="id"><span class="nm">' + esc(p.name) + '</span>' +
+         '<span class="tk">' + sub + '</span></div>' +
+         '<div class="side"><span class="badge ' + tone + '"><i></i>' + esc(stochStateLabel(p.state)) + '</span>' +
+         '<span class="score">3중 <b>충족</b></span></div></div>';
+    h += '<div class="c-price"><b class="px">' + px(p, p.price) + '</b>' +
+         '<span class="chg ' + pctCls(p.chg) + '">' + pct(p.chg, 2) + '</span>' +
+         '<span class="gap">5·3·3 <b>%K ' + stochFix(p.k) + '</b></span></div>';
+    h += tstRows(p);
+    h += '<div class="flowline">' + stochFlowChips(p) + '</div>';
+    h += '<div class="spv" style="margin-top:7px"><span class="k">관점</span><span class="t">' + esc(tstPerspective(p)) + '</span></div>';
+    h += '<div class="c-foot"><span class="rr">' + (p.etf ? "ETF" : "개별주") + '</span><span>· ' + esc(p.date || "") + ' 일봉</span>' +
+         '<span class="chev">▼</span></div>';
+    h += '</div></article>';
+    return h;
+  }
+  function tstOpinion(J, all, shown, typ, mkt){
+    var c = J.counts || {};
+    var each = c.each || {};
+    var tyTxt = typ === "stock" ? "개별주" : (typ === "etf" ? "ETF" : "전체");
+    var mkTxt = mkt === "KR" ? "국내" : (mkt === "US" ? "미국" : "전체");
+    var sub = (J.date || "") + " 스캔 · 3중 스토캐스틱(5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40) · " + tyTxt + " " + mkTxt;
+    var n = shown.length;
+    if (!n){
+      return opBox(sub, [{k: "결론", v: "<b>고른 조건에 해당하는 종목이 없어요</b> — 3중 동시 충족은 전체 " + (all.length || 0) + "개예요. 다른 필터를 눌러 보세요."}]);
+    }
+    var g = 0, r = 0, d = 0, kr = 0, us = 0, ef = 0;
+    shown.forEach(function(x){
+      if (x.state === "golden") g++; else if (x.state === "rebound") r++; else d++;
+      if (x.region === "KR") kr++; else us++;
+      if (x.etf) ef++;
+    });
+    var line1 = "3중 스토캐스틱 동시 충족 <b>" + n + "종목</b> — 국내 <b>" + kr + "</b> · 미국 <b>" + us + "</b> · ETF <b>" + ef + "</b>. " +
+      "골든크로스 <b>" + g + "</b> · 반등 시도 <b>" + r + "</b> · 과매도 지속 <b>" + d + "</b>.";
+    var byK = shown.slice().sort(function(a, b){ return (a.k || 0) - (b.k || 0); });
+    var gold = shown.filter(function(x){ return x.state === "golden"; }).sort(function(a, b){ return (a.k || 0) - (b.k || 0); });
+    var ev = "5·3·3 Slow %K 최저 <b>" + esc(byK[0].name) + "</b> " + stochFix(byK[0].k) + " (10·6·6 " + stochFix(byK[0].k10) + " · 20·12·12 " + stochFix(byK[0].k20) + ")";
+    if (gold.length) ev += " · 골든크로스 1순위 <b>" + esc(gold[0].name) + "</b> (5·3·3 %K " + stochFix(gold[0].k) + " · %D " + stochFix(gold[0].d) + ")";
+    ev += ".";
+    if (c.total) ev += " 전체 " + money(Number(c.total), 0) + "개 중 5·3·3 ≤20 <b>" + (each.p5 || 0) + "</b> · 10·6·6 ≤30 <b>" + (each.p10 || 0) + "</b> · 20·12·12 ≤40 <b>" + (each.p20 || 0) + "</b>개, 세 조건 동시 충족은 <b>" + (c.hit || 0) + "</b>개.";
+    var line3 = "5·3·3(≤20)은 단기, 10·6·6(≤30)은 중기, 20·12·12(≤40)은 장기 과매도를 봐요 — 세 주기 모두 기준 아래일 때 5·3·3 Slow %K가 %D를 상향 돌파(골든크로스)하거나 전일 %K보다 올라서는지를 반등 확인 기준으로 봅니다. 카드를 누르면 종목 상세가 열려요.";
+    var lines = [{k: "결론", v: line1}, {k: "근거", v: ev}];
+    lines.push({k: "수급", v: stochFlowLine(shown)});
+    var sec = stochSectorHTML(J, shown);
+    if (sec.dist) lines.push({k: "섹터", v: sec.dist});
+    if (sec.briefs) lines.push({k: "이슈", v: sec.briefs});
+    lines.push({k: "전략", v: line3});
+    return opBox(sub, lines);
+  }
+  function renderTstoch(){
+    var J = ST.tstoch;
+    if (!J){
+      $body.innerHTML = '<div class="skel"></div><div class="skel"></div>';
+      if (!ST.busy.tstoch) loadTstoch();
+      return;
+    }
+    var all = tstochItems();
+    var c = J.counts || {};
+    var typ = ST.ttype || "all", mkt = ST.tmkt || "all";
+    var krAll = all.filter(function(x){ return x.region === "KR"; }).length;
+    var usAll = all.length - krAll;
+    var stockN = all.filter(function(x){ return !x.etf; }).length;
+    var etfN = all.length - stockN;
+    var byType = all.filter(function(x){ return typ === "all" || (typ === "etf" ? !!x.etf : !x.etf); });
+    var shown = byType.filter(function(x){ return mkt === "all" || x.region === mkt; });
+    var h = '<div class="sum"><span class="kbadge live">일봉 3중</span>' +
+      '<span>5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40 <b>' + all.length + '</b></span>' +
+      '<span>개별 <b>' + stockN + '</b> · ETF <b>' + etfN + '</b></span>' +
+      '<span>골든크로스 <b>' + (c.golden || 0) + '</b></span>' +
+      (J.date ? '<span>' + esc(J.date) + ' 스캔</span>' : '') + '</div>';
+    h += '<div class="mktbar" role="group" aria-label="유형 선택">' +
+      '<button class="mktbtn' + (typ === "all" ? " on" : "") + '" data-act="tstype" data-v="all" aria-pressed="' + (typ === "all") + '">전체 <b>' + all.length + '</b></button>' +
+      '<button class="mktbtn' + (typ === "stock" ? " on" : "") + '" data-act="tstype" data-v="stock" aria-pressed="' + (typ === "stock") + '">📈 개별주 <b>' + stockN + '</b></button>' +
+      '<button class="mktbtn' + (typ === "etf" ? " on" : "") + '" data-act="tstype" data-v="etf" aria-pressed="' + (typ === "etf") + '">🧺 ETF <b>' + etfN + '</b></button>' +
+      '</div>';
+    h += '<div class="pills">' +
+      '<button class="pill' + (mkt === "all" ? " on" : "") + '" data-act="tmkt" data-v="all">전체 <b>' + all.length + '</b></button>' +
+      '<button class="pill' + (mkt === "KR" ? " on" : "") + '" data-act="tmkt" data-v="KR">🇰🇷 국내 <b>' + krAll + '</b></button>' +
+      '<button class="pill' + (mkt === "US" ? " on" : "") + '" data-act="tmkt" data-v="US">🇺🇸 미국 <b>' + usAll + '</b></button>' +
+      '</div>';
+    h += tstOpinion(J, all, shown, typ, mkt);
+    h += '<div class="note" style="margin:0 0 9px"><b>3중 스토캐스틱</b> — Slow %K = Fast %K(N)의 M1일 SMA, Slow %D = Slow %K의 M2일 SMA. ' +
+      '최신 일봉 <b>5·3·3 ≤ 20 · 10·6·6 ≤ 30 · 20·12·12 ≤ 40</b>을 <b>모두</b> 만족하는 종목·ETF만 모았어요. 기준봉 ' +
+      esc((all[0] && all[0].date) || "") + ' 종가 · ETF ' + (c.etf_total || 0) + '개 포함.</div>';
+    if (!shown.length){
+      $body.innerHTML = h + '<div class="msg"><b>고른 조건에 맞는 종목이 없어요</b>다른 필터를 눌러 보세요.</div>';
+      return;
+    }
+    var cards = "";
+    var vis = isMember() ? shown : shown.slice(0, GUEST_PREVIEW);
+    vis.forEach(function(p){ cards += tstCard(p); });
+    if (!isMember() && shown.length > GUEST_PREVIEW) cards += lockCard(shown.length);
+    $body.innerHTML = h + '<div class="list">' + cards + "</div>";
+  }
+  function loadTstoch(){
+    if (ST.busy.tstoch) return;
+    markBusy("tstoch", true);
+    ST.banner = "";
+    if (ST.tab === "tstoch") render();
+    get("api/triple-stochastic").then(function(j){
+      markBusy("tstoch", false);
+      if (j && j.ok) ST.tstoch = j;
+      else ST.banner = (j && j.error) || "3중 스토캐스틱 데이터를 불러오지 못했어요";
+      render();
+    }).catch(function(){
+      markBusy("tstoch", false);
+      ST.banner = "3중 스토캐스틱 데이터를 불러오지 못했어요";
       render();
     });
   }
@@ -2841,9 +3022,9 @@
   var CINT = [{v: "1d", l: "일"}, {v: "1wk", l: "주"}, {v: "1mo", l: "월"}];
   var CINT_TXT = {"1d": "일봉", "1wk": "주봉", "1mo": "월봉"};
 
-  /* ── 스토캐스틱 슬로우(5·3·3): Fast %K(5) → 3봉 SMA Slow %K → 3봉 SMA Slow %D ── */
-  function stochSeries(bars){
-    var n = bars ? bars.length : 0, period = 5, kp = 3, dp = 3;
+  /* ── 스토캐스틱 슬로우(N·M1·M2): Fast %K(N) → M1봉 SMA Slow %K → M2봉 SMA Slow %D ── */
+  function stochPeriod(bars, period, kp, dp){
+    var n = bars ? bars.length : 0;
     var fast = new Array(n), i, j;
     for (i = 0; i < n; i++) fast[i] = null;
     for (i = period - 1; i < n; i++){
@@ -2876,6 +3057,14 @@
     }
     var k = sma(fast, kp);
     return {k: k, d: sma(k, dp)};
+  }
+
+  /* 세 주기 동시: 5·3·3(≤20) · 10·6·6(≤30) · 20·12·12(≤40) — k/d 는 5·3·3, per[0..2] 가 세 패널 */
+  function stochSeries(bars){
+    var s5 = stochPeriod(bars, 5, 3, 3);
+    var s10 = stochPeriod(bars, 10, 6, 6);
+    var s20 = stochPeriod(bars, 20, 12, 12);
+    return {k: s5.k, d: s5.d, per: [s5, s10, s20]};
   }
 
   function chartStoch(c){
@@ -2932,9 +3121,16 @@
            " 저 " + money(b.l, d) + ' 종 <b class="' + pctCls(chg) + '">' + money(b.c, d) + "</b>" +
            ' <span class="' + pctCls(chg) + '">' + pct(chg, 2) + "</span> · 거래량 " + volTxt(b.v, c.currency);
     var st = chartStoch(c);
-    if (st && st.k && st.k[i] !== null && st.k[i] !== undefined){
-      out += ' · 스토캐스틱 <span class="sk">K ' + st.k[i].toFixed(1) + '</span> / <span class="sd">D ' +
-             ((st.d && st.d[i] !== null && st.d[i] !== undefined) ? st.d[i].toFixed(1) : "—") + "</span>";
+    if (st && st.per){
+      var tnames = ["5·3·3", "10·6·6", "20·12·12"], parts = [];
+      for (var sp = 0; sp < st.per.length; sp++){
+        var one = st.per[sp];
+        if (one && one.k && one.k[i] !== null && one.k[i] !== undefined){
+          parts.push(tnames[sp] + ' <span class="sk">K ' + one.k[i].toFixed(1) + '</span> / <span class="sd">D ' +
+                     ((one.d && one.d[i] !== null && one.d[i] !== undefined) ? one.d[i].toFixed(1) : "—") + "</span>");
+        }
+      }
+      if (parts.length) out += " · 스토캐스틱 " + parts.join(" · ");
     }
     return out;
   }
@@ -2977,7 +3173,8 @@
            '<span><i style="border-color:var(--no);border-top-style:dashed"></i>손절</span>' +
            '<span><i style="border-color:var(--tgt);border-top-style:dashed"></i>목표</span>' +
            '<span><i style="border-color:var(--stk)"></i>Slow %K</span>' +
-           '<span><i style="border-color:var(--std)"></i>Slow %D</span></div>';
+           '<span><i style="border-color:var(--std)"></i>Slow %D</span>' +
+           '<span>하단 3패널: 5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40</span></div>';
     }
     h += "</div>";
     return h;
@@ -2986,10 +3183,19 @@
   function candleSVG(c, info, key){
     var bars = c.bars, n = bars.length;
     var d = c.currency === "KRW" ? 0 : 2;
-    var W = 384, H = 354, ML = 50, MR = 76, MT = 8;
+    var W = 384, H = 448, ML = 50, MR = 76, MT = 8;
     var x0 = ML, x1 = W - MR, y0 = MT, y1 = 172;
-    var vT = 186, vB = 232, axY = 251;
-    var sLbl = 269, sT = 276, sB = 346;
+    var vT = 186, vB = 222, axY = 238;
+    /* 하단 3개 스토캐스틱 서브패널 좌표: (위→아래) 5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40 */
+    var SP = [
+      {n:5, m1:3, m2:3, max:20, hi:80, lbl:"스토캐스틱 슬로우 (5·3·3) ≤20", t:258, b:304,
+       ca:"data-cxk", da:"data-cxd2"},
+      {n:10, m1:6, m2:6, max:30, hi:70, lbl:"스토캐스틱 슬로우 (10·6·6) ≤30", t:326, b:372,
+       ca:"data-cxk10", da:"data-cxd10"},
+      {n:20, m1:12, m2:12, max:40, hi:80, lbl:"스토캐스틱 슬로우 (20·12·12) ≤40", t:394, b:440,
+       ca:"data-cxk20", da:"data-cxd20"}
+    ];
+    var sB = SP[SP.length - 1].b;
     var lo = Infinity, hi = -Infinity, vmax = 0, i, b;
     for (i = 0; i < n; i++){
       b = bars[i];
@@ -3017,10 +3223,11 @@
     var Y = function(v){ return y1 - (y1 - y0) * (v - lo) / (hi - lo); };
     var bw = Math.max(1.1, Math.min(9, step * 0.62));
     var h = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' +
-            esc((c.name || c.symbol) + " " + CINT_TXT[c.interval] + " 캔들 차트 (스토캐스틱 슬로우 5·3·3 포함)") +
+            esc((c.name || c.symbol) + " " + CINT_TXT[c.interval] + " 캔들 차트 (스토캐스틱 슬로우 5·3·3·10·6·6·20·12·12 포함)") +
             '" data-key="' + esc(key) + '" data-w="' + W + '" data-x0="' + x0 + '" data-step="' + step +
             '" data-n="' + n + '" data-y0="' + y0 + '" data-y1="' + y1 + '" data-lo="' + lo + '" data-hi="' + hi +
-            '" data-st0="' + sT + '" data-st1="' + sB + '">';
+            '" data-st0="' + SP[0].t + '" data-st1="' + SP[0].b + '" data-st2="' + SP[1].t + '" data-st3="' + SP[1].b +
+            '" data-st4="' + SP[2].t + '" data-st5="' + SP[2].b + '">';
     [hi, (hi + lo) / 2, lo].forEach(function(v){
       var yy = Y(v);
       h += '<line x1="' + x0 + '" y1="' + yy.toFixed(1) + '" x2="' + x1 + '" y2="' + yy.toFixed(1) +
@@ -3083,9 +3290,11 @@
       });
     h += '<line data-cxl="1" x1="0" y1="' + (y0 - 2) + '" x2="0" y2="' + sB +
          '" stroke="var(--muted)" stroke-width="0.7" stroke-dasharray="3 2" style="display:none"/>' +
-         '<circle data-cxd="1" cx="0" cy="0" r="2.6" fill="none" stroke="var(--ink)" stroke-width="1" style="display:none"/>' +
-         '<circle data-cxk="1" cx="0" cy="0" r="2.2" fill="var(--stk)" stroke="var(--card)" stroke-width="0.8" style="display:none"/>' +
-         '<circle data-cxd2="1" cx="0" cy="0" r="2.2" fill="var(--std)" stroke="var(--card)" stroke-width="0.8" style="display:none"/>';
+         '<circle data-cxd="1" cx="0" cy="0" r="2.6" fill="none" stroke="var(--ink)" stroke-width="1" style="display:none"/>';
+    SP.forEach(function(sp){
+      h += '<circle ' + sp.ca + '="1" cx="0" cy="0" r="2.2" fill="var(--stk)" stroke="var(--card)" stroke-width="0.8" style="display:none"/>' +
+           '<circle ' + sp.da + '="1" cx="0" cy="0" r="2.2" fill="var(--std)" stroke="var(--card)" stroke-width="0.8" style="display:none"/>';
+    });
     function dlab(ds){
       if (c.interval === "1mo") return ds.slice(0, 7);
       if (c.interval === "1wk") return ds.slice(2);
@@ -3100,37 +3309,17 @@
          '<text x="' + x1 + '" y="' + axY + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" fill="var(--muted)">' +
          esc(dlab(bars[n - 1].d)) + "</text>";
 
-    /* ── 하단 서브차트: 스토캐스틱 슬로우(5·3·3) 0~100 ── */
-    var st = chartStoch(c) || {k: [], d: []};
-    var lastK = null, lastD = null;
-    for (i = n - 1; i >= 0; i--){
-      if (lastK === null && st.k[i] !== null && st.k[i] !== undefined) lastK = {i: i, v: st.k[i]};
-      if (lastD === null && st.d[i] !== null && st.d[i] !== undefined) lastD = {i: i, v: st.d[i]};
-      if (lastK && lastD) break;
+    /* ── 하단 서브차트: 스토캐스틱 슬로우 3패널(5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40) 0~100 ── */
+    var st = chartStoch(c) || {k: [], d: [], per: []};
+    var per = st.per || [{k: st.k || [], d: st.d || []}];
+    function lastOf(arr){
+      for (var q = n - 1; q >= 0; q--) if (arr && arr[q] !== null && arr[q] !== undefined) return {i: q, v: arr[q]};
+      return null;
     }
-    var YS = function(v){ return sB - (sB - sT) * Math.max(0, Math.min(100, v)) / 100; };
-    h += '<line x1="' + x0 + '" y1="' + (sLbl + 4) + '" x2="' + x1 + '" y2="' + (sLbl + 4) +
-         '" stroke="var(--line)" stroke-width="0.7"/>';
-    h += '<text x="' + x0 + '" y="' + sLbl + '" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--ink-2)">스토캐스틱 슬로우 (5·3·3)</text>';
-    h += '<text x="' + (x1 - 40) + '" y="' + sLbl + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--stk)">' +
-         (lastK ? "K " + lastK.v.toFixed(1) : "K —") + '</text>' +
-         '<text x="' + x1 + '" y="' + sLbl + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--std)">' +
-         (lastD ? "D " + lastD.v.toFixed(1) : "D —") + '</text>';
-    h += '<rect x="' + x0 + '" y="' + YS(20).toFixed(1) + '" width="' + (x1 - x0) + '" height="' +
-         (sB - YS(20)).toFixed(1) + '" fill="var(--tgt-bg)"/>';
-    h += '<line x1="' + x0 + '" y1="' + sT + '" x2="' + x1 + '" y2="' + sT + '" stroke="var(--line)" stroke-width="0.7"/>' +
-         '<line x1="' + x0 + '" y1="' + YS(80).toFixed(1) + '" x2="' + x1 + '" y2="' + YS(80).toFixed(1) + '" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.7"/>' +
-         '<line x1="' + x0 + '" y1="' + YS(20).toFixed(1) + '" x2="' + x1 + '" y2="' + YS(20).toFixed(1) + '" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.7"/>' +
-         '<line x1="' + x0 + '" y1="' + sB + '" x2="' + x1 + '" y2="' + sB + '" stroke="var(--line)" stroke-width="0.7"/>';
-    [100, 80, 20, 0].forEach(function(v){
-      h += '<text x="' + (x0 - 4) + '" y="' + (YS(v) + 2.4).toFixed(1) + '" text-anchor="end" font-family="var(--mono)" font-size="7" fill="var(--muted)">' + v + '</text>';
-    });
-    h += '<text x="' + (x1 + 4) + '" y="' + (YS(80) + 2.4).toFixed(1) + '" font-family="var(--mono)" font-size="7" fill="var(--muted)">과매수</text>' +
-         '<text x="' + (x1 + 4) + '" y="' + (YS(20) + 2.4).toFixed(1) + '" font-family="var(--mono)" font-size="7" fill="var(--muted)">과매도</text>';
-    function stLine(arr, col){
+    function stLine(arr, col, YS){
       var seg = [], out = "", j;
       for (j = 0; j < n; j++){
-        var v = arr[j];
+        var v = arr ? arr[j] : null;
         if (v === null || v === undefined){
           if (seg.length > 1) out += '<polyline points="' + seg.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>';
           seg = []; continue;
@@ -3140,9 +3329,33 @@
       if (seg.length > 1) out += '<polyline points="' + seg.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>';
       return out;
     }
-    h += stLine(st.d, "var(--std)") + stLine(st.k, "var(--stk)");
-    if (lastK) h += '<circle cx="' + X(lastK.i).toFixed(1) + '" cy="' + YS(lastK.v).toFixed(1) + '" r="1.8" fill="var(--stk)"/>';
-    if (lastD) h += '<circle cx="' + X(lastD.i).toFixed(1) + '" cy="' + YS(lastD.v).toFixed(1) + '" r="1.8" fill="var(--std)"/>';
+    SP.forEach(function(sp, pi){
+      var sT = sp.t, sB2 = sp.b, sLbl = sp.t - 6;
+      var YS = function(v){ return sB2 - (sB2 - sT) * Math.max(0, Math.min(100, v)) / 100; };
+      var spd = per[pi] || {k: [], d: []};
+      var lastK = lastOf(spd.k), lastD = lastOf(spd.d);
+      h += '<line x1="' + x0 + '" y1="' + (sLbl + 4) + '" x2="' + x1 + '" y2="' + (sLbl + 4) +
+           '" stroke="var(--line)" stroke-width="0.7"/>';
+      h += '<text x="' + x0 + '" y="' + sLbl + '" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--ink-2)">' + sp.lbl + '</text>';
+      h += '<text x="' + (x1 - 40) + '" y="' + sLbl + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--stk)">' +
+           (lastK ? "K " + lastK.v.toFixed(1) : "K —") + '</text>' +
+           '<text x="' + x1 + '" y="' + sLbl + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--std)">' +
+           (lastD ? "D " + lastD.v.toFixed(1) : "D —") + '</text>';
+      h += '<rect x="' + x0 + '" y="' + YS(sp.max).toFixed(1) + '" width="' + (x1 - x0) + '" height="' +
+           (sB2 - YS(sp.max)).toFixed(1) + '" fill="var(--tgt-bg)"/>';
+      h += '<line x1="' + x0 + '" y1="' + sT + '" x2="' + x1 + '" y2="' + sT + '" stroke="var(--line)" stroke-width="0.7"/>' +
+           '<line x1="' + x0 + '" y1="' + YS(sp.hi).toFixed(1) + '" x2="' + x1 + '" y2="' + YS(sp.hi).toFixed(1) + '" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.7"/>' +
+           '<line x1="' + x0 + '" y1="' + YS(sp.max).toFixed(1) + '" x2="' + x1 + '" y2="' + YS(sp.max).toFixed(1) + '" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.7"/>' +
+           '<line x1="' + x0 + '" y1="' + sB2 + '" x2="' + x1 + '" y2="' + sB2 + '" stroke="var(--line)" stroke-width="0.7"/>';
+      [100, sp.hi, sp.max, 0].forEach(function(v){
+        h += '<text x="' + (x0 - 4) + '" y="' + (YS(v) + 2.4).toFixed(1) + '" text-anchor="end" font-family="var(--mono)" font-size="7" fill="var(--muted)">' + v + '</text>';
+      });
+      h += '<text x="' + (x1 + 4) + '" y="' + (YS(sp.hi) + 2.4).toFixed(1) + '" font-family="var(--mono)" font-size="7" fill="var(--muted)">과매수</text>' +
+           '<text x="' + (x1 + 4) + '" y="' + (YS(sp.max) + 2.4).toFixed(1) + '" font-family="var(--mono)" font-size="7" fill="var(--muted)">과매도</text>';
+      h += stLine(spd.d, "var(--std)", YS) + stLine(spd.k, "var(--stk)", YS);
+      if (lastK) h += '<circle cx="' + X(lastK.i).toFixed(1) + '" cy="' + YS(lastK.v).toFixed(1) + '" r="1.8" fill="var(--stk)"/>';
+      if (lastD) h += '<circle cx="' + X(lastD.i).toFixed(1) + '" cy="' + YS(lastD.v).toFixed(1) + '" r="1.8" fill="var(--std)"/>';
+    });
     return h + "</svg>";
   }
 
@@ -3167,24 +3380,31 @@
       dot.style.display = "";
     }
     var st = chartStoch(c);
-    var stT = parseFloat(svg.getAttribute("data-st0")), stB = parseFloat(svg.getAttribute("data-st1"));
-    var kv = (st && st.k) ? st.k[i] : null, dv = (st && st.d) ? st.d[i] : null;
-    var dk = svg.querySelector("[data-cxk]");
-    if (dk){
-      if (kv === null || kv === undefined || !(stB > stT)){ dk.style.display = "none"; }
-      else {
-        dk.setAttribute("cx", xc.toFixed(1));
-        dk.setAttribute("cy", (stB - (stB - stT) * Math.max(0, Math.min(100, kv)) / 100).toFixed(1));
-        dk.style.display = "";
+    var per = (st && st.per) || [];
+    var bounds = [["data-st0", "data-st1"], ["data-st2", "data-st3"], ["data-st4", "data-st5"]];
+    var kAttrs = ["data-cxk", "data-cxk10", "data-cxk20"];
+    var dAttrs = ["data-cxd2", "data-cxd10", "data-cxd20"];
+    for (var p = 0; p < bounds.length; p++){
+      var stT = parseFloat(svg.getAttribute(bounds[p][0])), stB = parseFloat(svg.getAttribute(bounds[p][1]));
+      var sp = per[p] || {k: [], d: []};
+      var kv = (sp && sp.k) ? sp.k[i] : null, dv = (sp && sp.d) ? sp.d[i] : null;
+      var dk = svg.querySelector("[" + kAttrs[p] + "]");
+      if (dk){
+        if (kv === null || kv === undefined || !(stB > stT)){ dk.style.display = "none"; }
+        else {
+          dk.setAttribute("cx", xc.toFixed(1));
+          dk.setAttribute("cy", (stB - (stB - stT) * Math.max(0, Math.min(100, kv)) / 100).toFixed(1));
+          dk.style.display = "";
+        }
       }
-    }
-    var dd = svg.querySelector("[data-cxd2]");
-    if (dd){
-      if (dv === null || dv === undefined || !(stB > stT)){ dd.style.display = "none"; }
-      else {
-        dd.setAttribute("cx", xc.toFixed(1));
-        dd.setAttribute("cy", (stB - (stB - stT) * Math.max(0, Math.min(100, dv)) / 100).toFixed(1));
-        dd.style.display = "";
+      var dd = svg.querySelector("[" + dAttrs[p] + "]");
+      if (dd){
+        if (dv === null || dv === undefined || !(stB > stT)){ dd.style.display = "none"; }
+        else {
+          dd.setAttribute("cx", xc.toFixed(1));
+          dd.setAttribute("cy", (stB - (stB - stT) * Math.max(0, Math.min(100, dv)) / 100).toFixed(1));
+          dd.style.display = "";
+        }
       }
     }
     var rd = document.querySelector('[data-cread="' + key + '"]');
@@ -3596,6 +3816,7 @@
     if (key === "entries" && !ST.entries) loadEntries();
     if (key === "etfs" && !ST.etfs) loadEtfs(false);
     if (key === "stoch" && !ST.stoch) loadStoch();
+    if (key === "tstoch" && !ST.tstoch) loadTstoch();
     if (key === "rank" && !ST.rank) loadRank();
     if (key === "watch" && isMember()) loadQuotes();
     if (key.indexOf("sector:") === 0 && !ST.feed[key.slice(7)]) loadFeed(key.slice(7));
@@ -3668,6 +3889,8 @@
     if (act === "efilt"){ ST.efilt = el.getAttribute("data-v") || "all"; render(); return; }
     if (act === "stype"){ ST.stype = el.getAttribute("data-v") || "all"; render(); return; }
     if (act === "smkt"){ ST.smkt = el.getAttribute("data-v") || "all"; render(); return; }
+    if (act === "tstype"){ ST.ttype = el.getAttribute("data-v") || "all"; render(); return; }
+    if (act === "tmkt"){ ST.tmkt = el.getAttribute("data-v") || "all"; render(); return; }
     if (act === "etflive"){ loadEtfs(true); return; }
     if (act === "cint"){
       var cs = el.getAttribute("data-sym") || "";
@@ -3697,6 +3920,7 @@
       else if (ST.tab === "watch"){ if (isMember()) loadQuotes(); }
       else if (ST.tab === "etfs"){ loadEtfs(true); }
       else if (ST.tab === "stoch"){ ST.stoch = null; loadStoch(); }
+      else if (ST.tab === "tstoch"){ ST.tstoch = null; loadTstoch(); }
       else if (ST.tab.indexOf("sector:") === 0){ ST.feed[ST.tab.slice(7)] = null; loadFeed(ST.tab.slice(7)); }
       render();
       return;
@@ -3747,6 +3971,7 @@
     for (var dk in ST.dayCache){ if (ST.dayCache[dk] && ST.dayCache[dk].picks) lists.push(ST.dayCache[dk].picks); }
     if (ST.scalp && ST.scalp.items) lists.push(ST.scalp.items);
     if (ST.stoch && ST.stoch.items) lists.push(ST.stoch.items);
+    if (ST.tstoch && ST.tstoch.items) lists.push(ST.tstoch.items);
     if (ST.entries) lists.push(ST.entries.items || [], ST.entries.near || []);
     if (ST.rank && ST.rank.items) lists.push(ST.rank.items);
     for (var fk in ST.feed){ if (ST.feed[fk] && ST.feed[fk].items) lists.push(ST.feed[fk].items); }
@@ -3773,6 +3998,18 @@
           for (var kk in stl[j]) sp[kk] = stl[j][kk];
           sp.stoch = 1;
           return sp;
+        }
+      }
+    }
+    if (ST.tab === "tstoch"){
+      var tsl = tstochItems();
+      for (var jt = 0; jt < tsl.length; jt++){
+        if (tsl[jt] && tsl[jt].symbol === sym){
+          var tp = {};
+          for (var kt in tsl[jt]) tp[kt] = tsl[jt][kt];
+          tp.stoch = 1;
+          tp.triple = 1;
+          return tp;
         }
       }
     }
@@ -3970,6 +4207,7 @@
   if (ST.tab === "entries" && !ST.entries) loadEntries();
   if (ST.tab === "etfs" && !ST.etfs) loadEtfs(false);
   if (ST.tab === "stoch" && !ST.stoch) loadStoch();
+  if (ST.tab === "tstoch" && !ST.tstoch) loadTstoch();
   if (ST.tab === "rank" && !ST.rank) loadRank();
   if (ST.tab === "watch" && isMember()) loadQuotes();
   render();
