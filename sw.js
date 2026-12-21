@@ -5,7 +5,7 @@
  *                       작은 핵심 파일만 최근 40개까지 저장해 두고, 인터넷이 없을 때 대신 쓴다.
  *  - 아이콘·매니페스트 : 저장본을 먼저 쓰고 뒤에서 새것으로 바꿔 둔다.
  */
-const SHELL_CACHE = "swing-radar-shell-v2";
+const SHELL_CACHE = "swing-radar-shell-v3";
 const DATA_CACHE = "swing-radar-data-v1";
 const DATA_KEEP = 40;
 const SCOPE = new URL("./", self.location.href).pathname; // "/swing-radar/"
