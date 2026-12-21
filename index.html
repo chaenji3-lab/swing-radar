@@ -2703,7 +2703,8 @@
     var each = c.each || {};
     var tyTxt = typ === "stock" ? "개별주" : (typ === "etf" ? "ETF" : "전체");
     var mkTxt = mkt === "KR" ? "국내" : (mkt === "US" ? "미국" : "전체");
-    var sub = (J.date || "") + " 스캔 · 3중 스토캐스틱(5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40) · " + tyTxt + " " + mkTxt;
+    var sub = (J.date || "") + " 스캔 · 3중 스토캐스틱(5·3·3 ≤20 · 10·6·6 ≤30 · 20·12·12 ≤40) · " + tyTxt + " " + mkTxt +
+      (typ === "etf" ? "" : " · 미국 개별주는 서학개미 선호 주요 종목 기준");
     var n = shown.length;
     if (!n){
       return opBox(sub, [{k: "결론", v: "<b>고른 조건에 해당하는 종목이 없어요</b> — 3중 동시 충족은 전체 " + (all.length || 0) + "개예요. 다른 필터를 눌러 보세요."}]);
@@ -2765,7 +2766,8 @@
     h += tstOpinion(J, all, shown, typ, mkt);
     h += '<div class="note" style="margin:0 0 9px"><b>3중 스토캐스틱</b> — Slow %K = Fast %K(N)의 M1일 SMA, Slow %D = Slow %K의 M2일 SMA. ' +
       '최신 일봉 <b>5·3·3 ≤ 20 · 10·6·6 ≤ 30 · 20·12·12 ≤ 40</b>을 <b>모두</b> 만족하는 종목·ETF만 모았어요. 기준봉 ' +
-      esc((all[0] && all[0].date) || "") + ' 종가 · ETF ' + (c.etf_total || 0) + '개 포함.</div>';
+      esc((all[0] && all[0].date) || "") + ' 종가 · ETF ' + (c.etf_total || 0) + '개 포함. ' +
+      '미국 개별주는 <b>서학개미 선호 주요 종목 기준</b>으로만 추려요.</div>';
     if (!shown.length){
       $body.innerHTML = h + '<div class="msg"><b>고른 조건에 맞는 종목이 없어요</b>다른 필터를 눌러 보세요.</div>';
       return;
