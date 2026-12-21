@@ -720,6 +720,24 @@
   .stmeter u{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
   .stoch-card .nm{font-size:15.5px}
   .sheet-body .stgrid{grid-template-columns:repeat(3,1fr)}
+  /* ── 스토캐스틱 20↓ 수급 배지 · 주류 섹터 분포/전망 */
+  .secdist{display:flex;height:10px;margin:6px 0 5px;border-radius:99px;overflow:hidden;background:var(--card-2);border:1px solid var(--line)}
+  .secdist i{display:block;height:100%;min-width:2px}
+  .secchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+  .secchip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);
+           background:var(--card-2);font-size:10.5px;font-weight:700;color:var(--ink-2);line-height:1.25;white-space:nowrap}
+  .secchip i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+  .secchip b{font-family:var(--mono);font-weight:700;color:var(--ink)}
+  .stsec{margin-top:7px;padding:8px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card-2)}
+  .stsec-h{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.3}
+  .stsec-h i{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+  .stsec-h span{margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .stsec-b{margin-top:4px;font-size:11.5px;line-height:1.5;color:var(--ink-2);word-break:keep-all}
+  .stsec-b em{display:inline-block;margin-right:4px;padding:0 4px;border-radius:4px;font-style:normal;font-size:9.5px;
+              font-weight:800;letter-spacing:.02em;vertical-align:1px}
+  .stsec-b em.iss{color:var(--no);background:var(--no-bg)}
+  .stsec-b em.out{color:var(--go);background:var(--go-bg)}
+  .stsec-src{margin-top:4px;font-family:var(--mono);font-size:9px;color:var(--muted);line-height:1.4;word-break:keep-all}
 
 </style>
 </head>
@@ -2309,12 +2327,51 @@
     else s = "Slow %K(" + stochFix(p.k) + ")가 전일 " + stochFix(p.pk) + "보다 내려와 과매도가 이어지고 있어요(%D " + stochFix(p.d) + "). %K가 전일 값(" + stochFix(p.pk) + ")을 웃돌기 전까지는 하락 흐름이에요.";
     if (p.rsi !== null && p.rsi !== undefined) s += " RSI " + stochFix(p.rsi, 1) + (p.rsi <= 30 ? "로 과매도권." : ".");
     if (p.etf && p.bench) s += " " + p.bench + " 추종 ETF예요.";
+    var fl = p.flow;
+    if (fl && fl.k === "kr" && fl.grade === "both") s += " 외인·기관이 5일간 동반 순매수(외인 " + amtEokFine(fl.fx5) + "·기관 " + amtEokFine(fl.og5) + ")로 수급이 받쳐주고 있어요.";
+    else if (fl && fl.k === "kr" && fl.grade === "netbuy") s += " 5일 수급은 순매수(" + amtEokFine(fl.sum5) + ")예요.";
+    else if (fl && fl.k === "kr" && fl.grade === "sell") s += " 5일 수급은 순매도(" + amtEokFine(fl.sum5) + ")로 약해요.";
+    else if (fl && fl.k === "us" && fl.rvol !== null && fl.rvol !== undefined) s += " 미국 종목은 외인·기관 수급 대신 거래대금이 20일 평균의 " + Number(fl.rvol).toFixed(2) + "배예요.";
     return s;
+  }
+  function amtEokFine(v){
+    if (v === null || v === undefined || isNaN(v)) return "—";
+    var a = Math.abs(v);
+    var s = (v > 0 ? "+" : (v < 0 ? "−" : ""));
+    if (a >= 10000) return s + (a / 10000).toFixed(1) + "조";
+    if (a < 10) return s + a.toFixed(1) + "억";
+    return s + money(Math.round(a), 0) + "억";
+  }
+  var SEC_COLORS = ["var(--tgt)", "var(--go)", "var(--wait)", "var(--no)", "var(--ma60)"];
+  /* 수급 배지: 🤝 외인·기관 쌍끌이 · 🌐 외인 +○○억 · 🏦 기관 +○○억 (미국은 거래대금 배수로 보완) */
+  function stochFlowBadges(p){
+    var fl = p && p.flow;
+    if (!fl || !fl.grade) return "";
+    var h = "";
+    if (fl.k === "kr"){
+      var fx5 = fl.fx5, og5 = fl.og5;
+      if (fl.grade === "both") h += '<span class="fchip both">🤝 외인·기관 쌍끌이</span>';
+      if (fx5 !== null && fx5 !== undefined && fx5 !== 0)
+        h += '<span class="fchip ' + (fx5 > 0 ? "up" : "dn") + '">🌐 외인 ' + amtEokFine(fx5) + '</span>';
+      if (og5 !== null && og5 !== undefined && og5 !== 0)
+        h += '<span class="fchip ' + (og5 > 0 ? "up" : "dn") + '">🏦 기관 ' + amtEokFine(og5) + '</span>';
+      if (fl.grade === "neutral") h += '<span class="fchip">수급 중립</span>';
+      if (fl.grade === "sell" && !(fx5 < 0 || og5 < 0)) h += '<span class="fchip dn">수급 순매도</span>';
+    } else {
+      var rv = fl.rvol;
+      if (rv !== null && rv !== undefined){
+        var cls = rv >= 1 ? "up" : (rv < 0.8 ? "dn" : "");
+        h += '<span class="fchip ' + cls + '">💰 거래대금 ' + Number(rv).toFixed(2) + '배' + (rv >= 1 ? " 유입" : "") + '</span>';
+      }
+      if (fl.grade === "neutral") h += '<span class="fchip">수급 미확인</span>';
+    }
+    return h;
   }
   function stochFlowChips(p){
     var sec = p.sector || "other";
     var h = '<span class="fchip sec">' + esc(p.etf ? ("ETF · " + (p.bench || "지수") + " 추종") : ((isHot(sec) ? "🔥 " : "") + secLabel(sec))) + '</span>';
     h += '<span class="fchip">' + (p.region === "KR" ? "🇰🇷 국내" : "🇺🇸 미국") + '</span>';
+    h += stochFlowBadges(p);
     if (p.region === "KR"){
       if (p.tv5 !== undefined && p.tv5 !== null) h += '<span class="fchip">거래대금 ' + amtEokAbs(p.tv5) + '</span>';
       if (p.cap) h += '<span class="fchip">시총 ' + amtEokAbs(p.cap) + '</span>';
@@ -2341,6 +2398,8 @@
       '<div><span>RSI 14</span><b>' + (p.rsi === null || p.rsi === undefined ? "—" : stochFix(p.rsi, 1)) + '</b></div>' +
       '</div>';
     h += stochMeter(p);
+    var fb = stochFlowBadges(p);
+    if (fb) h += '<div class="flowline" style="margin-top:7px">' + fb + '</div>';
     h += '<div class="spv" style="margin-top:8px"><span class="k">관점</span><span class="t">' + esc(stochPerspective(p)) + '</span></div>';
     if (p.note) h += '<div class="sup-note">' + esc(p.note) + '</div>';
     h += '<div class="sup-note">Slow %K = Fast %K(5)의 3일 단순이동평균 · Slow %D = Slow %K의 3일 단순이동평균 · ' + esc(p.date || "") + ' 일봉 종가 기준 · Slow %K ≤ 20 과매도</div>';
@@ -2408,7 +2467,88 @@
     ev += ".";
     if (c.total) ev += " 전체 " + money(Number(c.total), 0) + "개(개별 " + money(Number(c.stock_total || 0), 0) + " · ETF " + (c.etf_total || 0) + ") 중 " + (c.hit || 0) + "개가 20 아래.";
     var line3 = "20 아래는 과매도 구간이에요 — Slow %K가 %D를 상향 돌파(골든크로스)하거나 전일 %K보다 올라서는지를 반등 확인 기준으로 봅니다. 카드를 누르면 종목 상세가 열려요.";
-    return opBox(sub, [{k: "결론", v: line1}, {k: "근거", v: ev}, {k: "전략", v: line3}]);
+    var lines = [{k: "결론", v: line1}, {k: "근거", v: ev}];
+    lines.push({k: "수급", v: stochFlowLine(shown)});
+    var sec = stochSectorHTML(J, shown);
+    if (sec.dist) lines.push({k: "섹터", v: sec.dist});
+    if (sec.briefs) lines.push({k: "이슈", v: sec.briefs});
+    lines.push({k: "전략", v: line3});
+    return opBox(sub, lines);
+  }
+  /* 수급 우위 배치 요약 */
+  function stochFlowLine(shown){
+    var fb = 0, fn = 0, fi = 0, fneu = 0, fs = 0;
+    shown.forEach(function(x){
+      var g = (x.flow || {}).grade;
+      if (g === "both") fb++; else if (g === "netbuy") fn++; else if (g === "inflow") fi++;
+      else if (g === "sell") fs++; else fneu++;
+    });
+    var h = "수급이 받쳐주는 종목을 위쪽에 배치했어요 — 🤝 쌍끌이 <b>" + fb + "</b> · 🌐🏦 순매수 <b>" + fn + "</b> · 💰 거래대금 유입 <b>" + fi + "</b> · 중립 <b>" + fneu + "</b> · 순매도 <b>" + fs + "</b>.";
+    var top = shown.filter(function(x){ var g = (x.flow || {}).grade; return g === "both" || g === "netbuy" || g === "inflow"; }).slice(0, 3);
+    if (top.length){
+      h += " 상단: " + top.map(function(x){
+        var fl = x.flow || {};
+        var t = esc(x.name);
+        if (fl.k === "kr") t += "(" + (fl.grade === "both" ? "쌍끌이 · " : "") + "외인 " + amtEokFine(fl.fx5) + "·기관 " + amtEokFine(fl.og5) + ")";
+        else t += "(거래대금 " + Number(fl.rvol || 0).toFixed(2) + "배)";
+        return t;
+      }).join(" · ");
+    }
+    return h;
+  }
+  /* 주류 섹터 분포(막대+칩)와 섹터별 최근 이슈·전망 (J.sectors.notes) */
+  function stochSectorHTML(J, shown){
+    var total = shown.length || 0;
+    if (!total) return {dist: "", briefs: ""};
+    var cnt = {}, order = [];
+    shown.forEach(function(p){
+      var key = p.etf ? "etf" : (p.sector || "other");
+      if (!cnt[key]){ cnt[key] = {key: key, n: 0}; order.push(key); }
+      cnt[key].n++;
+    });
+    var named = [];
+    order.forEach(function(k){ if (k !== "other" && k !== "etf") named.push(cnt[k]); });
+    named.sort(function(a, b){ return b.n - a.n || (a.key < b.key ? -1 : 1); });
+    var top = named.slice(0, 5);
+    var notes = (J.sectors && J.sectors.notes) || {};
+    var segs = "", chips = "", briefs = "";
+    function pct(n){ return (n * 100 / total).toFixed(1); }
+    top.forEach(function(c, idx){
+      var col = SEC_COLORS[idx % SEC_COLORS.length];
+      segs += '<i style="width:' + pct(c.n) + '%;background:' + col + '"></i>';
+      chips += '<span class="secchip"><i style="background:' + col + '"></i>' + esc(secLabel(c.key)) + ' <b>' + c.n + '</b> ' + pct(c.n) + '%</span>';
+    });
+    if (cnt.other){
+      segs += '<i style="width:' + pct(cnt.other.n) + '%;background:var(--line-2)"></i>';
+      chips += '<span class="secchip"><i style="background:var(--line-2)"></i>기타 <b>' + cnt.other.n + '</b> ' + pct(cnt.other.n) + '%</span>';
+    }
+    if (cnt.etf){
+      chips += '<span class="secchip"><i style="background:var(--muted)"></i>ETF <b>' + cnt.etf.n + '</b> ' + pct(cnt.etf.n) + '%</span>';
+    }
+    top.forEach(function(c, idx){
+      var nt = notes[c.key] || {};
+      if (!nt.issue && !nt.outlook) return;
+      var col = SEC_COLORS[idx % SEC_COLORS.length];
+      var src = "";
+      if (nt.src && nt.src.length){
+        src = "출처: " + nt.src.map(function(s){
+          var parts = String(s.t || "").split(" — ");
+          var outlet = parts.length > 1 ? parts[parts.length - 1] : parts[0];
+          var d = String(s.d || ""); d = d.length >= 10 ? d.slice(5) : d;
+          return outlet + (d ? "(" + d + ")" : "");
+        }).join(" · ");
+      }
+      briefs += '<div class="stsec"><div class="stsec-h"><i style="background:' + col + '"></i><b>' + esc(secLabel(c.key)) + '</b>' +
+                '<span>' + c.n + '종목 · ' + pct(c.n) + '%</span></div>' +
+                (nt.issue ? '<div class="stsec-b"><em class="iss">이슈</em>' + esc(nt.issue) + '</div>' : '') +
+                (nt.outlook ? '<div class="stsec-b"><em class="out">전망</em>' + esc(nt.outlook) + '</div>' : '') +
+                ((src || nt.asof) ? '<div class="stsec-src">' + src + (nt.asof ? (src ? " · " : "") + "기준 " + esc(nt.asof) : '') + '</div>' : '') +
+                '</div>';
+    });
+    var topN = top.reduce(function(a, c){ return a + c.n; }, 0);
+    var dist = '<div class="secdist" role="img" aria-label="주류 섹터 분포">' + segs + '</div><div class="secchips">' + chips + '</div>' +
+               '<div style="margin-top:5px;font-size:11.5px;line-height:1.5">주류 섹터 <b>' + top.length + '</b>개(상위)가 전체의 <b>' + pct(topN) + '%</b> — 비율은 지금 목록 ' + total + '종목 기준이에요.</div>';
+    return {dist: dist, briefs: briefs};
   }
   function renderStoch(){
     var J = ST.stoch;
