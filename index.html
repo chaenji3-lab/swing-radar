@@ -35,6 +35,8 @@
     --ma5:#0e7c7b;
     --ma20:#a8750c;
     --ma60:#6f45c0;
+    --stk:#0b72d9;
+    --std:#d95f0e;
     --grid:rgba(10,18,32,.045);
     --btn:#0a1220; --btn-ink:#ffffff;
     --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -59,6 +61,8 @@
       --ma5:#46cfc9;
       --ma20:#d9a52e;
       --ma60:#a98bff;
+      --stk:#5eb1ff;
+      --std:#ffa04d;
       --grid:rgba(255,255,255,.032);
       --btn:#2f6bed; --btn-ink:#ffffff;
     }
@@ -328,6 +332,7 @@
          margin:0 0 3px;font-variant-numeric:tabular-nums}
   .cread b{font-weight:700;color:var(--ink)}
   .cread .up{color:var(--up)} .cread .dn{color:var(--dn)}
+  .cread .sk{color:var(--stk);font-weight:700} .cread .sd{color:var(--std);font-weight:700}
   .cwrap{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--card);
          padding:3px 1px 1px;overflow:hidden}
   .cwrap svg{display:block;width:100%;height:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none}
@@ -2695,6 +2700,52 @@
   var CINT = [{v: "1d", l: "일"}, {v: "1wk", l: "주"}, {v: "1mo", l: "월"}];
   var CINT_TXT = {"1d": "일봉", "1wk": "주봉", "1mo": "월봉"};
 
+  /* ── 스토캐스틱 슬로우(5·3·3): Fast %K(5) → 3봉 SMA Slow %K → 3봉 SMA Slow %D ── */
+  function stochSeries(bars){
+    var n = bars ? bars.length : 0, period = 5, kp = 3, dp = 3;
+    var fast = new Array(n), i, j;
+    for (i = 0; i < n; i++) fast[i] = null;
+    for (i = period - 1; i < n; i++){
+      var hh = -Infinity, ll = Infinity;
+      for (j = i - period + 1; j <= i; j++){
+        if (bars[j].h > hh) hh = bars[j].h;
+        if (bars[j].l < ll) ll = bars[j].l;
+      }
+      var rng = hh - ll;
+      if (!(rng > 0)){
+        var prev = i > 0 ? fast[i - 1] : null;
+        fast[i] = prev === null ? 50 : prev;
+      } else {
+        fast[i] = (bars[i].c - ll) / rng * 100;
+      }
+    }
+    function sma(arr, p){
+      var out = new Array(n), a, b;
+      for (a = 0; a < n; a++) out[a] = null;
+      for (a = p - 1; a < n; a++){
+        var sum = 0, ok = true;
+        for (b = a - p + 1; b <= a; b++){
+          var v = arr[b];
+          if (v === null || v === undefined){ ok = false; break; }
+          sum += v;
+        }
+        if (ok) out[a] = sum / p;
+      }
+      return out;
+    }
+    var k = sma(fast, kp);
+    return {k: k, d: sma(k, dp)};
+  }
+
+  function chartStoch(c){
+    if (!c || !c.bars || !c.bars.length) return null;
+    if (!c._stoch || c._stochN !== c.bars.length){
+      c._stoch = stochSeries(c.bars);
+      c._stochN = c.bars.length;
+    }
+    return c._stoch;
+  }
+
   function chartKey(sym, intv){ return sym + "|" + intv; }
 
   function loadChart(sym, market, intv){
@@ -2736,9 +2787,15 @@
     var prev = i > 0 ? bars[i - 1].c : b.o;
     var chg = prev ? (b.c / prev - 1) * 100 : null;
     var d = c.currency === "KRW" ? 0 : 2;
-    return "<b>" + esc(b.d) + "</b>  시 " + money(b.o, d) + " 고 " + money(b.h, d) +
+    var out = "<b>" + esc(b.d) + "</b>  시 " + money(b.o, d) + " 고 " + money(b.h, d) +
            " 저 " + money(b.l, d) + ' 종 <b class="' + pctCls(chg) + '">' + money(b.c, d) + "</b>" +
            ' <span class="' + pctCls(chg) + '">' + pct(chg, 2) + "</span> · 거래량 " + volTxt(b.v, c.currency);
+    var st = chartStoch(c);
+    if (st && st.k && st.k[i] !== null && st.k[i] !== undefined){
+      out += ' · 스토캐스틱 <span class="sk">K ' + st.k[i].toFixed(1) + '</span> / <span class="sd">D ' +
+             ((st.d && st.d[i] !== null && st.d[i] !== undefined) ? st.d[i].toFixed(1) : "—") + "</span>";
+    }
+    return out;
   }
 
   function chartBox(sym, info){
@@ -2777,7 +2834,9 @@
            '<span><i style="border-color:var(--ma60)"></i>60</span>' +
            '<span><i style="border-color:var(--go);border-top-style:dashed"></i>매수</span>' +
            '<span><i style="border-color:var(--no);border-top-style:dashed"></i>손절</span>' +
-           '<span><i style="border-color:var(--tgt);border-top-style:dashed"></i>목표</span></div>';
+           '<span><i style="border-color:var(--tgt);border-top-style:dashed"></i>목표</span>' +
+           '<span><i style="border-color:var(--stk)"></i>Slow %K</span>' +
+           '<span><i style="border-color:var(--std)"></i>Slow %D</span></div>';
     }
     h += "</div>";
     return h;
@@ -2786,9 +2845,10 @@
   function candleSVG(c, info, key){
     var bars = c.bars, n = bars.length;
     var d = c.currency === "KRW" ? 0 : 2;
-    var W = 384, H = 264, ML = 50, MR = 76, MT = 8;
+    var W = 384, H = 354, ML = 50, MR = 76, MT = 8;
     var x0 = ML, x1 = W - MR, y0 = MT, y1 = 172;
     var vT = 186, vB = 232, axY = 251;
+    var sLbl = 269, sT = 276, sB = 346;
     var lo = Infinity, hi = -Infinity, vmax = 0, i, b;
     for (i = 0; i < n; i++){
       b = bars[i];
@@ -2816,9 +2876,10 @@
     var Y = function(v){ return y1 - (y1 - y0) * (v - lo) / (hi - lo); };
     var bw = Math.max(1.1, Math.min(9, step * 0.62));
     var h = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' +
-            esc((c.name || c.symbol) + " " + CINT_TXT[c.interval] + " 캔들 차트") +
+            esc((c.name || c.symbol) + " " + CINT_TXT[c.interval] + " 캔들 차트 (스토캐스틱 슬로우 5·3·3 포함)") +
             '" data-key="' + esc(key) + '" data-w="' + W + '" data-x0="' + x0 + '" data-step="' + step +
-            '" data-n="' + n + '" data-y0="' + y0 + '" data-y1="' + y1 + '" data-lo="' + lo + '" data-hi="' + hi + '">';
+            '" data-n="' + n + '" data-y0="' + y0 + '" data-y1="' + y1 + '" data-lo="' + lo + '" data-hi="' + hi +
+            '" data-st0="' + sT + '" data-st1="' + sB + '">';
     [hi, (hi + lo) / 2, lo].forEach(function(v){
       var yy = Y(v);
       h += '<line x1="' + x0 + '" y1="' + yy.toFixed(1) + '" x2="' + x1 + '" y2="' + yy.toFixed(1) +
@@ -2879,9 +2940,11 @@
              '<text x="' + (x1 + 4) + '" y="' + (yy + 2.6).toFixed(1) + '" font-family="var(--mono)" font-size="7.5" fill="' + l.col + '">' +
              l.txt + " " + money(l.v, d) + "</text>";
       });
-    h += '<line data-cxl="1" x1="0" y1="' + (y0 - 2) + '" x2="0" y2="' + vB +
+    h += '<line data-cxl="1" x1="0" y1="' + (y0 - 2) + '" x2="0" y2="' + sB +
          '" stroke="var(--muted)" stroke-width="0.7" stroke-dasharray="3 2" style="display:none"/>' +
-         '<circle data-cxd="1" cx="0" cy="0" r="2.6" fill="none" stroke="var(--ink)" stroke-width="1" style="display:none"/>';
+         '<circle data-cxd="1" cx="0" cy="0" r="2.6" fill="none" stroke="var(--ink)" stroke-width="1" style="display:none"/>' +
+         '<circle data-cxk="1" cx="0" cy="0" r="2.2" fill="var(--stk)" stroke="var(--card)" stroke-width="0.8" style="display:none"/>' +
+         '<circle data-cxd2="1" cx="0" cy="0" r="2.2" fill="var(--std)" stroke="var(--card)" stroke-width="0.8" style="display:none"/>';
     function dlab(ds){
       if (c.interval === "1mo") return ds.slice(0, 7);
       if (c.interval === "1wk") return ds.slice(2);
@@ -2895,6 +2958,50 @@
          esc(dlab(mid.d)) + "</text>" +
          '<text x="' + x1 + '" y="' + axY + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" fill="var(--muted)">' +
          esc(dlab(bars[n - 1].d)) + "</text>";
+
+    /* ── 하단 서브차트: 스토캐스틱 슬로우(5·3·3) 0~100 ── */
+    var st = chartStoch(c) || {k: [], d: []};
+    var lastK = null, lastD = null;
+    for (i = n - 1; i >= 0; i--){
+      if (lastK === null && st.k[i] !== null && st.k[i] !== undefined) lastK = {i: i, v: st.k[i]};
+      if (lastD === null && st.d[i] !== null && st.d[i] !== undefined) lastD = {i: i, v: st.d[i]};
+      if (lastK && lastD) break;
+    }
+    var YS = function(v){ return sB - (sB - sT) * Math.max(0, Math.min(100, v)) / 100; };
+    h += '<line x1="' + x0 + '" y1="' + (sLbl + 4) + '" x2="' + x1 + '" y2="' + (sLbl + 4) +
+         '" stroke="var(--line)" stroke-width="0.7"/>';
+    h += '<text x="' + x0 + '" y="' + sLbl + '" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--ink-2)">스토캐스틱 슬로우 (5·3·3)</text>';
+    h += '<text x="' + (x1 - 40) + '" y="' + sLbl + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--stk)">' +
+         (lastK ? "K " + lastK.v.toFixed(1) : "K —") + '</text>' +
+         '<text x="' + x1 + '" y="' + sLbl + '" text-anchor="end" font-family="var(--mono)" font-size="7.5" font-weight="700" fill="var(--std)">' +
+         (lastD ? "D " + lastD.v.toFixed(1) : "D —") + '</text>';
+    h += '<rect x="' + x0 + '" y="' + YS(20).toFixed(1) + '" width="' + (x1 - x0) + '" height="' +
+         (sB - YS(20)).toFixed(1) + '" fill="var(--tgt-bg)"/>';
+    h += '<line x1="' + x0 + '" y1="' + sT + '" x2="' + x1 + '" y2="' + sT + '" stroke="var(--line)" stroke-width="0.7"/>' +
+         '<line x1="' + x0 + '" y1="' + YS(80).toFixed(1) + '" x2="' + x1 + '" y2="' + YS(80).toFixed(1) + '" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.7"/>' +
+         '<line x1="' + x0 + '" y1="' + YS(20).toFixed(1) + '" x2="' + x1 + '" y2="' + YS(20).toFixed(1) + '" stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="3 2" opacity="0.7"/>' +
+         '<line x1="' + x0 + '" y1="' + sB + '" x2="' + x1 + '" y2="' + sB + '" stroke="var(--line)" stroke-width="0.7"/>';
+    [100, 80, 20, 0].forEach(function(v){
+      h += '<text x="' + (x0 - 4) + '" y="' + (YS(v) + 2.4).toFixed(1) + '" text-anchor="end" font-family="var(--mono)" font-size="7" fill="var(--muted)">' + v + '</text>';
+    });
+    h += '<text x="' + (x1 + 4) + '" y="' + (YS(80) + 2.4).toFixed(1) + '" font-family="var(--mono)" font-size="7" fill="var(--muted)">과매수</text>' +
+         '<text x="' + (x1 + 4) + '" y="' + (YS(20) + 2.4).toFixed(1) + '" font-family="var(--mono)" font-size="7" fill="var(--muted)">과매도</text>';
+    function stLine(arr, col){
+      var seg = [], out = "", j;
+      for (j = 0; j < n; j++){
+        var v = arr[j];
+        if (v === null || v === undefined){
+          if (seg.length > 1) out += '<polyline points="' + seg.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>';
+          seg = []; continue;
+        }
+        seg.push(X(j).toFixed(1) + "," + YS(v).toFixed(1));
+      }
+      if (seg.length > 1) out += '<polyline points="' + seg.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/>';
+      return out;
+    }
+    h += stLine(st.d, "var(--std)") + stLine(st.k, "var(--stk)");
+    if (lastK) h += '<circle cx="' + X(lastK.i).toFixed(1) + '" cy="' + YS(lastK.v).toFixed(1) + '" r="1.8" fill="var(--stk)"/>';
+    if (lastD) h += '<circle cx="' + X(lastD.i).toFixed(1) + '" cy="' + YS(lastD.v).toFixed(1) + '" r="1.8" fill="var(--std)"/>';
     return h + "</svg>";
   }
 
@@ -2917,6 +3024,27 @@
       dot.setAttribute("cx", xc.toFixed(1));
       dot.setAttribute("cy", Math.max(y0, Math.min(y1, yc)).toFixed(1));
       dot.style.display = "";
+    }
+    var st = chartStoch(c);
+    var stT = parseFloat(svg.getAttribute("data-st0")), stB = parseFloat(svg.getAttribute("data-st1"));
+    var kv = (st && st.k) ? st.k[i] : null, dv = (st && st.d) ? st.d[i] : null;
+    var dk = svg.querySelector("[data-cxk]");
+    if (dk){
+      if (kv === null || kv === undefined || !(stB > stT)){ dk.style.display = "none"; }
+      else {
+        dk.setAttribute("cx", xc.toFixed(1));
+        dk.setAttribute("cy", (stB - (stB - stT) * Math.max(0, Math.min(100, kv)) / 100).toFixed(1));
+        dk.style.display = "";
+      }
+    }
+    var dd = svg.querySelector("[data-cxd2]");
+    if (dd){
+      if (dv === null || dv === undefined || !(stB > stT)){ dd.style.display = "none"; }
+      else {
+        dd.setAttribute("cx", xc.toFixed(1));
+        dd.setAttribute("cy", (stB - (stB - stT) * Math.max(0, Math.min(100, dv)) / 100).toFixed(1));
+        dd.style.display = "";
+      }
     }
     var rd = document.querySelector('[data-cread="' + key + '"]');
     if (rd) rd.innerHTML = readoutHTML(c, i);
