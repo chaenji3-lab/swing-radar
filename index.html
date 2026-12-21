@@ -2529,9 +2529,10 @@
       var nt = notes[c.key] || {};
       if (!nt.issue && !nt.outlook) return;
       var col = SEC_COLORS[idx % SEC_COLORS.length];
+      var srcArr = (nt.src && nt.src.length) ? nt.src : ((((J.sectors || {}).top) || []).filter(function(t){ return t.key === c.key; })[0] || {}).src || [];
       var src = "";
-      if (nt.src && nt.src.length){
-        src = "출처: " + nt.src.map(function(s){
+      if (srcArr.length){
+        src = "출처: " + srcArr.map(function(s){
           var parts = String(s.t || "").split(" — ");
           var outlet = parts.length > 1 ? parts[parts.length - 1] : parts[0];
           var d = String(s.d || ""); d = d.length >= 10 ? d.slice(5) : d;
