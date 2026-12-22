@@ -1401,7 +1401,7 @@
       var items = syms.map(function(sym){
         var r = map[sym];
         if (!r) return {ok: false, symbol: sym, name: names[sym] || sym,
-                        market: /^\d{6}$/.test(sym) ? "KOSPI" : "US", error: "오늘 스캔에 없는 종목이에요"};
+                        market: /^\d[0-9A-Z]{5}$/.test(sym) ? "KOSPI" : "US", error: "오늘 스캔에 없는 종목이에요"};
         var it = {};
         for (var k in r) it[k] = r[k];
         if (names[sym]) it.name = names[sym];
@@ -5001,7 +5001,7 @@
     var q = $q.value.trim();
     if (!q) return;
     var sym = q.toUpperCase();
-    addWatch(sym, sym, /^\d{6}$/.test(sym) ? "KOSPI" : "US");
+    addWatch(sym, sym, /^\d[0-9A-Z]{5}$/.test(sym) ? "KOSPI" : "US");
     $q.value = ""; hideRes(); goTab("watch");
   });
 
